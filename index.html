@@ -167,6 +167,10 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-2 shrink-0">
+                    <!-- Badge Sync Sheets -->
+                    <span id="syncStatus" data-mode="info" class="hidden xl:inline-flex items-center text-[11px] font-semibold px-2.5 py-1.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+                        Mode Lokal
+                    </span>
                     <!-- Badge Bunga -->
                     <span class="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
                         <i class="fa-solid fa-circle-check text-[10px]"></i>
@@ -185,7 +189,6 @@
 
                 <!-- ==================== 1. DASHBOARD ==================== -->
                 <section id="page-dashboard" class="page-section space-y-5 sm:space-y-6">
-                    <!-- Hero Card: Total Saldo Terkumpul (Masuk) -->
                     <div class="rounded-2xl sm:rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-600 to-slate-900 dark:from-emerald-700 dark:via-teal-800 dark:to-slate-950 text-white p-5 sm:p-7 lg:p-8 shadow-xl relative overflow-hidden">
                         <div class="absolute -right-10 -top-10 w-44 h-44 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
                         <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
@@ -212,7 +215,6 @@
                         </div>
                     </div>
 
-                    <!-- Metric Cards -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3 sm:gap-4">
                         <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm transition-colors duration-200">
                             <div class="flex items-center justify-between mb-2.5 sm:mb-3">
@@ -260,7 +262,6 @@
                         </div>
                     </div>
 
-                    <!-- Ringkasan per Karyawan -->
                     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 transition-colors duration-200">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
                             <div>
@@ -291,7 +292,6 @@
                 <!-- ==================== 2. PEMBAYARAN (SETOR & CICILAN) ==================== -->
                 <section id="page-pembayaran" class="page-section hidden space-y-5 sm:space-y-6">
                     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
-                        <!-- Form 1: Setor Simpanan Pokok / Wajib -->
                         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 flex flex-col transition-colors duration-200">
                             <div class="flex items-center gap-3 mb-4">
                                 <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
@@ -337,7 +337,6 @@
                             </form>
                         </div>
 
-                        <!-- Form 2: Bayar Cicilan / Pelunasan Kasbon -->
                         <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 flex flex-col transition-colors duration-200">
                             <div class="flex items-center gap-3 mb-4">
                                 <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
@@ -395,7 +394,6 @@
                         </div>
                     </div>
 
-                    <!-- Riwayat Pembayaran Terpadu -->
                     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4 transition-colors duration-200">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
                             <div>
@@ -822,7 +820,6 @@
 
                 <!-- ==================== 7. LAPORAN & BACKUP ==================== -->
                 <section id="page-laporan" class="page-section hidden space-y-5 sm:space-y-6">
-                    <!-- Summary Card -->
                     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 transition-colors duration-200">
                         <h3 class="font-bold text-slate-800 dark:text-white text-base mb-1">Ringkasan Laporan Keuangan</h3>
                         <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Posisi keuangan koperasi saat ini secara real-time.</p>
@@ -854,7 +851,6 @@
                         </div>
                     </div>
 
-                    <!-- Filter & Export Laporan PDF / Excel -->
                     <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4 transition-colors duration-200">
                         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div>
@@ -871,7 +867,6 @@
                             </div>
                         </div>
 
-                        <!-- Filter Controls -->
                         <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-slate-50 dark:bg-slate-800/50 p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 items-end">
                             <div>
                                 <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Karyawan</label>
@@ -901,7 +896,6 @@
                             </button>
                         </div>
 
-                        <!-- Preview Table -->
                         <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
                             <table class="w-full min-w-[640px] text-sm text-left">
                                 <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-xs uppercase border-b border-slate-200 dark:border-slate-700">
@@ -920,7 +914,6 @@
                         </div>
                     </div>
 
-                    <!-- Actions Grid -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
                         <button id="btnSendWa" type="button" class="cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl p-4 sm:p-5 text-left shadow-sm transition flex items-start gap-4">
                             <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0"><i class="fa-brands fa-whatsapp text-2xl"></i></div>
@@ -986,14 +979,12 @@
                 laporan: { title: 'Laporan & Backup', subtitle: 'Export PDF/Excel lengkap, WhatsApp, CSV, dan backup/restore JSON' }
             };
 
-            // ==================== THEME (LIGHT / DARK) ====================
             function applyTheme(theme) {
                 var isDark = theme === 'dark';
                 var htmlEl = document.documentElement;
                 if (isDark) htmlEl.classList.add('dark');
                 else htmlEl.classList.remove('dark');
 
-                // Header button
                 var iconH = document.getElementById('themeIconHeader');
                 var textH = document.getElementById('themeTextHeader');
                 if (iconH) {
@@ -1003,7 +994,6 @@
                 }
                 if (textH) textH.textContent = isDark ? 'Terang' : 'Gelap';
 
-                // Sidebar button
                 var iconS = document.getElementById('themeIconSidebar');
                 var textS = document.getElementById('themeTextSidebar');
                 var pillS = document.getElementById('themeSwitchPill');
@@ -1041,7 +1031,6 @@
                 toast(next === 'dark' ? 'Mode Gelap diaktifkan' : 'Mode Terang diaktifkan', 'info');
             }
 
-            // ==================== HELPERS ====================
             function todayISO() {
                 var d = new Date();
                 var m = String(d.getMonth() + 1).padStart(2, '0');
@@ -1262,7 +1251,6 @@
                 return map;
             }
 
-            // ==================== NAVIGATION ====================
             function openMobileSidebar() {
                 document.getElementById('sidebar').classList.remove('-translate-x-full');
                 document.getElementById('mobileBackdrop').classList.remove('hidden');
@@ -1285,7 +1273,6 @@
                 closeMobileSidebar();
             }
 
-            // ==================== RENDER FUNCTIONS ====================
             function updateBungaLabels() {
                 var r = (Number(db.settings.bungaPersen) || 0) + '%';
                 document.getElementById('sidebarBungaBadge').textContent = r;
@@ -1521,7 +1508,6 @@
                 document.getElementById('ksbFilterInfo').textContent = 'Menampilkan ' + list.length + ' kasbon • Total Sisa Tagihan: ' + formatRp(totalSisa);
             }
 
-            // ==================== LAPORAN TERPADU FILTER & EXPORT ====================
             function getFilteredLaporanData() {
                 var fEmp = document.getElementById('filterLapEmp').value;
                 var fKat = document.getElementById('filterLapKategori').value;
@@ -1545,761 +1531,3 @@
                             tanggal: p.tanggal,
                             empId: p.empId,
                             kategori: 'Cicilan',
-                            labelKategori: 'Cicilan Kasbon',
-                            keterangan: p.catatan || '-',
-                            nominal: Number(p.nominal) || 0
-                        });
-                    }
-                });
-
-                return combined.filter(function (row) {
-                    if (fEmp && row.empId !== fEmp) return false;
-                    if (fKat && row.kategori !== fKat) return false;
-                    if (fDari && row.tanggal < fDari) return false;
-                    if (fSampai && row.tanggal > fSampai) return false;
-                    return true;
-                }).sort(function (a, b) {
-                    return b.tanggal.localeCompare(a.tanggal);
-                });
-            }
-
-            function renderLaporanPreview() {
-                var list = getFilteredLaporanData();
-                var total = 0, html = '';
-                list.forEach(function (row, idx) {
-                    total += row.nominal;
-                    var badge = '';
-                    if (row.kategori === 'Pokok') badge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">Simpanan Pokok</span>';
-                    else if (row.kategori === 'Wajib') badge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Simpanan Wajib</span>';
-                    else badge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">Cicilan Kasbon</span>';
-
-                    html += '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">' +
-                        '<td class="px-4 py-3 text-center text-xs text-slate-400 dark:text-slate-500">' + (idx + 1) + '</td>' +
-                        '<td class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">' + formatDate(row.tanggal) + '</td>' +
-                        '<td class="px-4 py-3 font-medium text-slate-800 dark:text-slate-100 whitespace-nowrap">' + esc(getEmpName(row.empId)) + '</td>' +
-                        '<td class="px-4 py-3 whitespace-nowrap">' + badge + '</td>' +
-                        '<td class="px-4 py-3 text-slate-600 dark:text-slate-300">' + esc(row.keterangan) + '</td>' +
-                        '<td class="px-4 py-3 text-right font-bold whitespace-nowrap text-slate-800 dark:text-white">' + formatRp(row.nominal) + '</td>' +
-                    '</tr>';
-                });
-                document.getElementById('lapPreviewBody').innerHTML = html || '<tr><td colspan="6" class="text-center py-6 text-slate-400 dark:text-slate-500">Tidak ada data transaksi sesuai filter.</td></tr>';
-                document.getElementById('lapPreviewFoot').innerHTML = '<tr><td colspan="5" class="px-4 py-3 text-right uppercase text-xs tracking-wide">Total Keseluruhan</td><td class="px-4 py-3 text-right text-emerald-700 dark:text-emerald-400">' + formatRp(total) + '</td></tr>';
-                document.getElementById('lapFilterInfo').textContent = 'Menampilkan ' + list.length + ' transaksi • Total: ' + formatRp(total);
-            }
-
-            function renderLaporan() {
-                var st = getGlobalStats();
-                document.getElementById('lapSaldoTerkumpul').textContent = formatRp(st.totalSaldoTerkumpul);
-                document.getElementById('lapPokok').textContent = formatRp(st.totalPokok);
-                document.getElementById('lapWajib').textContent = formatRp(st.totalWajib);
-                document.getElementById('lapBungaDiterima').textContent = formatRp(st.totalBungaDiterima);
-                document.getElementById('lapBungaPending').textContent = formatRp(st.totalBungaPending);
-                document.getElementById('lapKasbonAktif').textContent = formatRp(st.totalKasbonAktifSisa);
-                renderLaporanPreview();
-            }
-
-            function updateKasbonPreview() {
-                var pokok = Math.max(0, Number(document.getElementById('ksbPokok').value) || 0);
-                var tenor = Math.max(1, Number(document.getElementById('ksbTenor').value) || 1);
-                var rate = Number(db.settings.bungaPersen) || 0;
-                var totalBunga = pokok * (rate / 100) * tenor;
-                var totalTagihan = pokok + totalBunga;
-                document.getElementById('ksbPrevRate').textContent = rate + '%';
-                document.getElementById('ksbPrevTotalBunga').textContent = formatRp(totalBunga);
-                document.getElementById('ksbPrevTotalTagihan').textContent = formatRp(totalTagihan);
-                document.getElementById('ksbPrevCicilan').textContent = formatRp(totalTagihan / tenor);
-            }
-
-            function updateSimulation() {
-                var rate = Math.max(0, Number(document.getElementById('inputBungaPersen').value) || 0);
-                var pokok = Math.max(0, Number(document.getElementById('simPokok').value) || 0);
-                var tenor = Math.max(1, Number(document.getElementById('simTenor').value) || 1);
-                var totalBunga = pokok * (rate / 100) * tenor;
-                var totalTagihan = pokok + totalBunga;
-                document.getElementById('simOutRate').textContent = rate + '%';
-                document.getElementById('simOutBunga').textContent = formatRp(totalBunga);
-                document.getElementById('simOutTotal').textContent = formatRp(totalTagihan);
-                document.getElementById('simOutCicilan').textContent = formatRp(totalTagihan / tenor);
-            }
-
-            function renderAll() {
-                updateBungaLabels();
-                updateSelects();
-                renderDashboard();
-                renderPembayaran();
-                renderKaryawan();
-                renderRekapSimpanan();
-                renderRiwayatSimpanan();
-                renderKasbon();
-                renderLaporan();
-                updateKasbonPreview();
-                document.getElementById('inputBungaPersen').value = db.settings.bungaPersen;
-                updateSimulation();
-            }
-
-            // ==================== EXPORT EXCEL & PDF ====================
-            function getPeriodeLabel(dari, sampai) {
-                if (dari && sampai) return formatDate(dari) + ' s/d ' + formatDate(sampai);
-                if (dari) return 'Mulai ' + formatDate(dari);
-                if (sampai) return 'Sampai ' + formatDate(sampai);
-                return 'Semua Tanggal';
-            }
-
-            function exportExcelLaporan() {
-                try {
-                    if (typeof window.XLSX === 'undefined') {
-                        toast('Library Excel (SheetJS) gagal dimuat. Periksa koneksi internet.', 'error');
-                        return;
-                    }
-                    var list = getFilteredLaporanData();
-                    if (!list.length) { toast('Tidak ada data laporan untuk diexport.', 'warning'); return; }
-                    var total = 0;
-                    var rows = list.map(function (row, idx) {
-                        total += row.nominal;
-                        return {
-                            No: idx + 1,
-                            Tanggal: row.tanggal,
-                            Karyawan: getEmpName(row.empId),
-                            Kategori: row.labelKategori,
-                            Keterangan: row.keterangan,
-                            'Nominal (Rp)': row.nominal
-                        };
-                    });
-                    rows.push({ No: '', Tanggal: '', Karyawan: '', Kategori: '', Keterangan: 'TOTAL', 'Nominal (Rp)': total });
-                    var ws = window.XLSX.utils.json_to_sheet(rows);
-                    ws['!cols'] = [{ wch: 5 }, { wch: 13 }, { wch: 22 }, { wch: 18 }, { wch: 28 }, { wch: 16 }];
-                    var wb = window.XLSX.utils.book_new();
-                    window.XLSX.utils.book_append_sheet(wb, ws, 'Laporan');
-                    window.XLSX.writeFile(wb, 'Laporan_Koperasi_PurnamaNet_' + todayISO() + '.xlsx');
-                    toast('Export Excel Laporan berhasil!', 'success');
-                } catch (err) {
-                    toast('Gagal export Excel Laporan.', 'error');
-                }
-            }
-
-            function exportPdfLaporan() {
-                try {
-                    if (!window.jspdf || !window.jspdf.jsPDF) {
-                        toast('Library PDF (jsPDF) gagal dimuat. Periksa koneksi internet.', 'error');
-                        return;
-                    }
-                    var list = getFilteredLaporanData();
-                    if (!list.length) { toast('Tidak ada data laporan untuk diexport.', 'warning'); return; }
-                    var fEmp = document.getElementById('filterLapEmp').value;
-                    var fKatSel = document.getElementById('filterLapKategori');
-                    var fKatText = fKatSel.options[fKatSel.selectedIndex].text;
-                    var fDari = document.getElementById('filterLapDari').value;
-                    var fSampai = document.getElementById('filterLapSampai').value;
-
-                    var doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-                    doc.setFontSize(14);
-                    doc.setFont('helvetica', 'bold');
-                    doc.text('Laporan Koperasi Karyawan - Purnama Net', 14, 16);
-                    doc.setFontSize(9);
-                    doc.setFont('helvetica', 'normal');
-                    doc.text('Karyawan: ' + (fEmp ? getEmpName(fEmp) : 'Semua Karyawan') + '  |  Kategori: ' + fKatText, 14, 22);
-                    doc.text('Periode: ' + getPeriodeLabel(fDari, fSampai) + '  |  Dicetak: ' + formatDate(todayISO()), 14, 27);
-
-                    var total = 0;
-                    var body = list.map(function (row, idx) {
-                        total += row.nominal;
-                        return [idx + 1, formatDate(row.tanggal), getEmpName(row.empId), row.labelKategori, row.keterangan, formatRp(row.nominal)];
-                    });
-                    doc.autoTable({
-                        startY: 32,
-                        head: [['No', 'Tanggal', 'Karyawan', 'Kategori', 'Keterangan', 'Nominal']],
-                        body: body,
-                        foot: [['', '', '', '', 'TOTAL', formatRp(total)]],
-                        theme: 'grid',
-                        headStyles: { fillColor: [5, 150, 105], textColor: 255, fontSize: 9 },
-                        footStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold', fontSize: 9 },
-                        styles: { fontSize: 8.5, cellPadding: 2.5 },
-                        columnStyles: { 0: { halign: 'center', cellWidth: 10 }, 5: { halign: 'right' } }
-                    });
-                    doc.save('Laporan_Koperasi_PurnamaNet_' + todayISO() + '.pdf');
-                    toast('Export PDF Laporan berhasil!', 'success');
-                } catch (err) {
-                    toast('Gagal export PDF Laporan.', 'error');
-                }
-            }
-
-            function exportExcelSimpanan() {
-                try {
-                    if (typeof window.XLSX === 'undefined') { toast('Library Excel (SheetJS) gagal dimuat.', 'error'); return; }
-                    var list = getFilteredSimpanan();
-                    if (!list.length) { toast('Tidak ada data simpanan untuk diexport.', 'warning'); return; }
-                    var total = 0;
-                    var rows = list.map(function (s, idx) {
-                        var nom = Number(s.nominal) || 0; total += nom;
-                        return { No: idx + 1, Tanggal: s.tanggal, Karyawan: getEmpName(s.empId), Jenis: s.jenis, Keterangan: s.keterangan || '-', 'Nominal (Rp)': nom };
-                    });
-                    rows.push({ No: '', Tanggal: '', Karyawan: '', Jenis: '', Keterangan: 'TOTAL', 'Nominal (Rp)': total });
-                    var ws = window.XLSX.utils.json_to_sheet(rows);
-                    ws['!cols'] = [{ wch: 5 }, { wch: 13 }, { wch: 22 }, { wch: 10 }, { wch: 26 }, { wch: 16 }];
-                    var wb = window.XLSX.utils.book_new();
-                    window.XLSX.utils.book_append_sheet(wb, ws, 'Simpanan');
-                    window.XLSX.writeFile(wb, 'Laporan_Simpanan_PurnamaNet_' + todayISO() + '.xlsx');
-                    toast('Export Excel Simpanan berhasil!', 'success');
-                } catch (err) { toast('Gagal export Excel Simpanan.', 'error'); }
-            }
-
-            function exportPdfSimpanan() {
-                try {
-                    if (!window.jspdf || !window.jspdf.jsPDF) { toast('Library PDF (jsPDF) gagal dimuat.', 'error'); return; }
-                    var list = getFilteredSimpanan();
-                    if (!list.length) { toast('Tidak ada data simpanan untuk diexport.', 'warning'); return; }
-                    var fEmp = document.getElementById('filterSimpEmp').value;
-                    var fJenis = document.getElementById('filterSimpJenis').value;
-                    var fDari = document.getElementById('filterSimpDari').value;
-                    var fSampai = document.getElementById('filterSimpSampai').value;
-                    var doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-                    doc.setFontSize(14); doc.setFont('helvetica', 'bold');
-                    doc.text('Laporan Simpanan - Koperasi Purnama Net', 14, 16);
-                    doc.setFontSize(9); doc.setFont('helvetica', 'normal');
-                    doc.text('Karyawan: ' + (fEmp ? getEmpName(fEmp) : 'Semua Karyawan') + '  |  Jenis: ' + (fJenis || 'Semua'), 14, 22);
-                    doc.text('Periode: ' + getPeriodeLabel(fDari, fSampai) + '  |  Dicetak: ' + formatDate(todayISO()), 14, 27);
-                    var total = 0;
-                    var body = list.map(function (s, idx) {
-                        var nom = Number(s.nominal) || 0; total += nom;
-                        return [idx + 1, formatDate(s.tanggal), getEmpName(s.empId), s.jenis, s.keterangan || '-', formatRp(nom)];
-                    });
-                    doc.autoTable({ startY: 32, head: [['No', 'Tanggal', 'Karyawan', 'Jenis', 'Keterangan', 'Nominal']], body: body, foot: [['', '', '', '', 'TOTAL', formatRp(total)]], theme: 'grid', headStyles: { fillColor: [5, 150, 105], textColor: 255, fontSize: 9 }, footStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold', fontSize: 9 }, styles: { fontSize: 8.5, cellPadding: 2.5 }, columnStyles: { 0: { halign: 'center', cellWidth: 10 }, 5: { halign: 'right' } } });
-                    doc.save('Laporan_Simpanan_PurnamaNet_' + todayISO() + '.pdf');
-                    toast('Export PDF Simpanan berhasil!', 'success');
-                } catch (err) { toast('Gagal export PDF Simpanan.', 'error'); }
-            }
-
-            function exportExcelKasbon() {
-                try {
-                    if (typeof window.XLSX === 'undefined') { toast('Library Excel (SheetJS) gagal dimuat.', 'error'); return; }
-                    var list = getFilteredKasbon();
-                    if (!list.length) { toast('Tidak ada data kasbon untuk diexport.', 'warning'); return; }
-                    var sumP = 0, sumB = 0, sumT = 0, sumD = 0, sumS = 0;
-                    var rows = list.map(function (k, idx) {
-                        var c = calcKasbon(k);
-                        sumP += c.pokok; sumB += c.totalBunga; sumT += c.totalTagihan; sumD += c.sudahDibayar; sumS += c.sisaTagihan;
-                        return { No: idx + 1, Tanggal: k.tanggal, Karyawan: getEmpName(k.empId), 'Pokok (Rp)': Math.round(c.pokok), 'Tenor (Bln)': c.tenor, 'Bunga (%)': c.bungaPersen, 'Total Bunga (Rp)': Math.round(c.totalBunga), 'Total Tagihan (Rp)': Math.round(c.totalTagihan), 'Sudah Dibayar (Rp)': Math.round(c.sudahDibayar), 'Sisa (Rp)': Math.round(c.sisaTagihan), Status: c.status, Keterangan: k.keterangan || '-' };
-                    });
-                    rows.push({ No: '', Tanggal: '', Karyawan: 'TOTAL', 'Pokok (Rp)': Math.round(sumP), 'Tenor (Bln)': '', 'Bunga (%)': '', 'Total Bunga (Rp)': Math.round(sumB), 'Total Tagihan (Rp)': Math.round(sumT), 'Sudah Dibayar (Rp)': Math.round(sumD), 'Sisa (Rp)': Math.round(sumS), Status: '', Keterangan: '' });
-                    var ws = window.XLSX.utils.json_to_sheet(rows);
-                    ws['!cols'] = [{ wch: 5 }, { wch: 12 }, { wch: 20 }, { wch: 14 }, { wch: 10 }, { wch: 10 }, { wch: 15 }, { wch: 16 }, { wch: 16 }, { wch: 14 }, { wch: 9 }, { wch: 22 }];
-                    var wb = window.XLSX.utils.book_new();
-                    window.XLSX.utils.book_append_sheet(wb, ws, 'Kasbon');
-                    window.XLSX.writeFile(wb, 'Laporan_Kasbon_PurnamaNet_' + todayISO() + '.xlsx');
-                    toast('Export Excel Kasbon berhasil!', 'success');
-                } catch (err) { toast('Gagal export Excel Kasbon.', 'error'); }
-            }
-
-            function exportPdfKasbon() {
-                try {
-                    if (!window.jspdf || !window.jspdf.jsPDF) { toast('Library PDF (jsPDF) gagal dimuat.', 'error'); return; }
-                    var list = getFilteredKasbon();
-                    if (!list.length) { toast('Tidak ada data kasbon untuk diexport.', 'warning'); return; }
-                    var fEmp = document.getElementById('filterKsbEmp').value;
-                    var fStatus = document.getElementById('filterKsbStatus').value;
-                    var fDari = document.getElementById('filterKsbDari').value;
-                    var fSampai = document.getElementById('filterKsbSampai').value;
-                    var doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
-                    doc.setFontSize(14); doc.setFont('helvetica', 'bold');
-                    doc.text('Laporan Kasbon & Bunga - Koperasi Purnama Net', 14, 15);
-                    doc.setFontSize(9); doc.setFont('helvetica', 'normal');
-                    doc.text('Karyawan: ' + (fEmp ? getEmpName(fEmp) : 'Semua Karyawan') + '  |  Status: ' + (fStatus || 'Semua'), 14, 21);
-                    doc.text('Periode: ' + getPeriodeLabel(fDari, fSampai) + '  |  Dicetak: ' + formatDate(todayISO()), 14, 26);
-                    var sumP = 0, sumB = 0, sumT = 0, sumD = 0, sumS = 0;
-                    var body = list.map(function (k, idx) {
-                        var c = calcKasbon(k);
-                        sumP += c.pokok; sumB += c.totalBunga; sumT += c.totalTagihan; sumD += c.sudahDibayar; sumS += c.sisaTagihan;
-                        return [idx + 1, formatDate(k.tanggal), getEmpName(k.empId), formatRp(c.pokok), c.tenor + ' bln', c.bungaPersen + '%', formatRp(c.totalBunga), formatRp(c.totalTagihan), formatRp(c.sudahDibayar), formatRp(c.sisaTagihan), c.status];
-                    });
-                    doc.autoTable({ startY: 31, head: [['No', 'Tanggal', 'Karyawan', 'Pokok', 'Tenor', 'Bunga', 'Tot. Bunga', 'Tot. Tagihan', 'Dibayar', 'Sisa', 'Status']], body: body, foot: [['', '', 'TOTAL', formatRp(sumP), '', '', formatRp(sumB), formatRp(sumT), formatRp(sumD), formatRp(sumS), '']], theme: 'grid', headStyles: { fillColor: [245, 158, 11], textColor: 255, fontSize: 8.5 }, footStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold', fontSize: 8.5 }, styles: { fontSize: 8, cellPadding: 2.2 }, columnStyles: { 0: { halign: 'center', cellWidth: 9 }, 3: { halign: 'right' }, 4: { halign: 'center' }, 5: { halign: 'center' }, 6: { halign: 'right' }, 7: { halign: 'right' }, 8: { halign: 'right' }, 9: { halign: 'right' }, 10: { halign: 'center' } } });
-                    doc.save('Laporan_Kasbon_PurnamaNet_' + todayISO() + '.pdf');
-                    toast('Export PDF Kasbon berhasil!', 'success');
-                } catch (err) { toast('Gagal export PDF Kasbon.', 'error'); }
-            }
-
-            // ==================== INIT & EVENT LISTENERS ====================
-            document.addEventListener('DOMContentLoaded', function () {
-                // Terapkan tema tersimpan saat DOM siap
-                applyTheme(getSavedTheme());
-                document.getElementById('btnThemeHeader').addEventListener('click', toggleTheme);
-                document.getElementById('btnThemeSidebar').addEventListener('click', toggleTheme);
-
-                document.getElementById('simpTanggal').value = todayISO();
-                document.getElementById('ksbTanggal').value = todayISO();
-                document.getElementById('paySimpTanggal').value = todayISO();
-                document.getElementById('payKsbTanggal').value = todayISO();
-
-                document.querySelectorAll('[data-nav]').forEach(function (btn) {
-                    btn.addEventListener('click', function () { navigateTo(btn.getAttribute('data-nav')); });
-                });
-                document.getElementById('btnOpenSidebar').addEventListener('click', openMobileSidebar);
-                document.getElementById('btnCloseSidebar').addEventListener('click', closeMobileSidebar);
-                document.getElementById('mobileBackdrop').addEventListener('click', closeMobileSidebar);
-
-                // ---- Pembayaran ----
-                document.getElementById('paySimpEmp').addEventListener('change', fillDefaultPaySimpananNominal);
-                document.getElementById('paySimpJenis').addEventListener('change', fillDefaultPaySimpananNominal);
-                document.getElementById('formPaySimpanan').addEventListener('submit', function (e) {
-                    e.preventDefault();
-                    var empId = document.getElementById('paySimpEmp').value;
-                    var jenis = document.getElementById('paySimpJenis').value;
-                    var tanggal = document.getElementById('paySimpTanggal').value || todayISO();
-                    var nominal = Math.max(1, Number(document.getElementById('paySimpNominal').value) || 0);
-                    var catatan = document.getElementById('paySimpKet').value.trim();
-                    db.simpanan.push({ id: uid('smp'), empId: empId, jenis: jenis, tanggal: tanggal, nominal: nominal, keterangan: catatan || ('Setor ' + jenis) });
-                    db.riwayatPembayaran.push({ id: uid('pay'), empId: empId, jenis: jenis, tanggal: tanggal, nominal: nominal, catatan: catatan || ('Setor Simpanan ' + jenis) });
-                    saveDB();
-                    document.getElementById('paySimpKet').value = '';
-                    renderAll();
-                    toast('Pembayaran Simpanan ' + jenis + ' berhasil dicatat!', 'success');
-                });
-
-                document.getElementById('payKsbSelect').addEventListener('change', updatePayKasbonSummary);
-                document.getElementById('btnPayFillCicilan').addEventListener('click', function () {
-                    var k = db.kasbon.find(function (x) { return x.id === document.getElementById('payKsbSelect').value; });
-                    if (!k) return;
-                    var c = calcKasbon(k);
-                    document.getElementById('payKsbNominal').value = Math.round(Math.min(c.cicilanPerBulan, c.sisaTagihan));
-                });
-                document.getElementById('btnPayFillLunas').addEventListener('click', function () {
-                    var k = db.kasbon.find(function (x) { return x.id === document.getElementById('payKsbSelect').value; });
-                    if (!k) return;
-                    document.getElementById('payKsbNominal').value = Math.round(calcKasbon(k).sisaTagihan);
-                });
-                document.getElementById('formPayKasbon').addEventListener('submit', function (e) {
-                    e.preventDefault();
-                    var k = db.kasbon.find(function (x) { return x.id === document.getElementById('payKsbSelect').value; });
-                    if (!k) return;
-                    var c = calcKasbon(k);
-                    var bayar = Math.min(c.sisaTagihan, Math.max(1, Number(document.getElementById('payKsbNominal').value) || 0));
-                    var tanggal = document.getElementById('payKsbTanggal').value || todayISO();
-                    var catatan = document.getElementById('payKsbKet').value.trim();
-                    k.sudahDibayar = Math.min(c.totalTagihan, c.sudahDibayar + bayar);
-                    if (c.totalTagihan - k.sudahDibayar <= 1) { k.sudahDibayar = c.totalTagihan; k.status = 'Lunas'; }
-                    db.riwayatPembayaran.push({ id: uid('pay'), empId: k.empId, jenis: 'Cicilan Kasbon', tanggal: tanggal, nominal: bayar, catatan: catatan || (k.status === 'Lunas' ? 'Pelunasan Kasbon' : 'Pembayaran Cicilan Kasbon') });
-                    saveDB();
-                    document.getElementById('payKsbNominal').value = '';
-                    document.getElementById('payKsbKet').value = '';
-                    renderAll();
-                    toast(k.status === 'Lunas' ? 'Pembayaran dicatat & kasbon LUNAS!' : 'Pembayaran cicilan berhasil dicatat!', 'success');
-                });
-
-                ['filterPayEmp', 'filterPayJenis'].forEach(function (fid) { document.getElementById(fid).addEventListener('change', renderPembayaran); });
-                document.getElementById('btnResetFilterPay').addEventListener('click', function () {
-                    document.getElementById('filterPayEmp').value = '';
-                    document.getElementById('filterPayJenis').value = '';
-                    renderPembayaran();
-                });
-
-                // ---- Karyawan ----
-                function resetEmpForm() {
-                    document.getElementById('empEditId').value = '';
-                    document.getElementById('formKaryawan').reset();
-                    document.getElementById('empDefPokok').value = 100000;
-                    document.getElementById('empDefWajib').value = 50000;
-                    document.getElementById('empFormTitle').textContent = 'Tambah Karyawan Baru';
-                    document.getElementById('btnSubmitEmp').querySelector('span').textContent = 'Simpan Karyawan';
-                    document.getElementById('btnCancelEmpEdit').classList.add('hidden');
-                }
-                document.getElementById('btnCancelEmpEdit').addEventListener('click', resetEmpForm);
-                document.getElementById('formKaryawan').addEventListener('submit', function (e) {
-                    e.preventDefault();
-                    var id = document.getElementById('empEditId').value;
-                    var data = {
-                        nama: document.getElementById('empNama').value.trim(),
-                        jabatan: document.getElementById('empJabatan').value.trim(),
-                        wa: document.getElementById('empWa').value.trim(),
-                        defPokok: Math.max(0, Number(document.getElementById('empDefPokok').value) || 0),
-                        defWajib: Math.max(0, Number(document.getElementById('empDefWajib').value) || 0)
-                    };
-                    if (!data.nama) return;
-                    if (id) { var emp = getEmp(id); if (emp) Object.assign(emp, data); toast('Data karyawan diperbarui.', 'success'); }
-                    else { db.karyawan.push(Object.assign({ id: uid('emp') }, data)); toast('Karyawan baru ditambahkan.', 'success'); }
-                    saveDB(); resetEmpForm(); renderAll();
-                });
-                document.getElementById('karyawanGrid').addEventListener('click', function (e) {
-                    var editBtn = e.target.closest('[data-edit-emp]');
-                    if (editBtn) {
-                        var emp = getEmp(editBtn.getAttribute('data-edit-emp')); if (!emp) return;
-                        document.getElementById('empEditId').value = emp.id;
-                        document.getElementById('empNama').value = emp.nama;
-                        document.getElementById('empJabatan').value = emp.jabatan || '';
-                        document.getElementById('empWa').value = emp.wa || '';
-                        document.getElementById('empDefPokok').value = emp.defPokok;
-                        document.getElementById('empDefWajib').value = emp.defWajib;
-                        document.getElementById('empFormTitle').textContent = 'Edit Karyawan: ' + emp.nama;
-                        document.getElementById('btnSubmitEmp').querySelector('span').textContent = 'Update Karyawan';
-                        document.getElementById('btnCancelEmpEdit').classList.remove('hidden');
-                        window.scrollTo({ top: 0, behavior: 'smooth' });
-                        return;
-                    }
-                    var delBtn = e.target.closest('[data-del-emp]');
-                    if (delBtn) {
-                        var did = delBtn.getAttribute('data-del-emp');
-                        db.karyawan = db.karyawan.filter(function (x) { return x.id !== did; });
-                        saveDB(); renderAll(); toast('Karyawan dihapus.', 'info');
-                    }
-                });
-
-                // ---- Simpanan ----
-                function resetSimpForm() {
-                    document.getElementById('simpEditId').value = '';
-                    document.getElementById('simpKet').value = '';
-                    document.getElementById('simpTanggal').value = todayISO();
-                    document.getElementById('simpFormTitle').textContent = 'Tambah Transaksi Simpanan';
-                    document.getElementById('btnSubmitSimp').querySelector('span').textContent = 'Simpan';
-                    document.getElementById('btnCancelSimpEdit').classList.add('hidden');
-                    fillDefaultSimpananNominal();
-                }
-                document.getElementById('simpEmp').addEventListener('change', fillDefaultSimpananNominal);
-                document.getElementById('simpJenis').addEventListener('change', fillDefaultSimpananNominal);
-                document.getElementById('btnCancelSimpEdit').addEventListener('click', resetSimpForm);
-                document.getElementById('formSimpanan').addEventListener('submit', function (e) {
-                    e.preventDefault();
-                    var id = document.getElementById('simpEditId').value;
-                    var item = {
-                        empId: document.getElementById('simpEmp').value,
-                        jenis: document.getElementById('simpJenis').value,
-                        tanggal: document.getElementById('simpTanggal').value || todayISO(),
-                        nominal: Math.max(1, Number(document.getElementById('simpNominal').value) || 0),
-                        keterangan: document.getElementById('simpKet').value.trim()
-                    };
-                    if (id) {
-                        var idx = db.simpanan.findIndex(function (x) { return x.id === id; });
-                        if (idx !== -1) db.simpanan[idx] = Object.assign({ id: id }, item);
-                        toast('Transaksi simpanan diperbarui.', 'success');
-                    } else {
-                        db.simpanan.push(Object.assign({ id: uid('smp') }, item));
-                        toast('Simpanan berhasil ditambahkan.', 'success');
-                    }
-                    saveDB(); resetSimpForm(); renderAll();
-                });
-                document.getElementById('riwayatSimpananBody').addEventListener('click', function (e) {
-                    var editBtn = e.target.closest('[data-edit-simp]');
-                    if (editBtn) {
-                        var s = db.simpanan.find(function (x) { return x.id === editBtn.getAttribute('data-edit-simp'); }); if (!s) return;
-                        document.getElementById('simpEditId').value = s.id;
-                        document.getElementById('simpEmp').value = s.empId;
-                        document.getElementById('simpJenis').value = s.jenis;
-                        document.getElementById('simpTanggal').value = s.tanggal;
-                        document.getElementById('simpNominal').value = s.nominal;
-                        document.getElementById('simpKet').value = s.keterangan || '';
-                        document.getElementById('simpFormTitle').textContent = 'Edit Transaksi Simpanan';
-                        document.getElementById('btnSubmitSimp').querySelector('span').textContent = 'Update';
-                        document.getElementById('btnCancelSimpEdit').classList.remove('hidden');
-                        return;
-                    }
-                    var delBtn = e.target.closest('[data-del-simp]');
-                    if (delBtn) {
-                        var sid = delBtn.getAttribute('data-del-simp');
-                        db.simpanan = db.simpanan.filter(function (x) { return x.id !== sid; });
-                        saveDB(); renderAll(); toast('Transaksi simpanan dihapus.', 'info');
-                    }
-                });
-                ['filterSimpEmp', 'filterSimpJenis', 'filterSimpDari', 'filterSimpSampai'].forEach(function (fid) { document.getElementById(fid).addEventListener('change', renderRiwayatSimpanan); });
-                document.getElementById('btnResetFilterSimp').addEventListener('click', function () {
-                    document.getElementById('filterSimpEmp').value = '';
-                    document.getElementById('filterSimpJenis').value = '';
-                    document.getElementById('filterSimpDari').value = '';
-                    document.getElementById('filterSimpSampai').value = '';
-                    renderRiwayatSimpanan();
-                });
-                document.getElementById('btnExportExcelSimp').addEventListener('click', exportExcelSimpanan);
-                document.getElementById('btnExportPdfSimp').addEventListener('click', exportPdfSimpanan);
-
-                // ---- Kasbon ----
-                function resetKsbForm() {
-                    document.getElementById('ksbEditId').value = '';
-                    document.getElementById('ksbPokok').value = '';
-                    document.getElementById('ksbTenor').value = 3;
-                    document.getElementById('ksbKet').value = '';
-                    document.getElementById('ksbTanggal').value = todayISO();
-                    document.getElementById('ksbFormTitle').textContent = 'Tambah Kasbon Baru';
-                    document.getElementById('btnSubmitKsb').querySelector('span').textContent = 'Simpan Kasbon';
-                    document.getElementById('btnCancelKsbEdit').classList.add('hidden');
-                    updateKasbonPreview();
-                }
-                document.getElementById('ksbPokok').addEventListener('input', updateKasbonPreview);
-                document.getElementById('ksbTenor').addEventListener('input', updateKasbonPreview);
-                document.getElementById('btnCancelKsbEdit').addEventListener('click', resetKsbForm);
-                document.getElementById('formKasbon').addEventListener('submit', function (e) {
-                    e.preventDefault();
-                    var id = document.getElementById('ksbEditId').value;
-                    var pokok = Math.max(1, Number(document.getElementById('ksbPokok').value) || 0);
-                    var tenor = Math.max(1, Number(document.getElementById('ksbTenor').value) || 1);
-                    if (id) {
-                        var k = db.kasbon.find(function (x) { return x.id === id; });
-                        if (k) { k.empId = document.getElementById('ksbEmp').value; k.tanggal = document.getElementById('ksbTanggal').value || todayISO(); k.pokok = pokok; k.tenor = tenor; k.keterangan = document.getElementById('ksbKet').value.trim(); }
-                        toast('Kasbon berhasil diperbarui.', 'success');
-                    } else {
-                        db.kasbon.push({ id: uid('ksb'), empId: document.getElementById('ksbEmp').value, tanggal: document.getElementById('ksbTanggal').value || todayISO(), pokok: pokok, tenor: tenor, bungaPersen: Number(db.settings.bungaPersen) || 0, sudahDibayar: 0, status: 'Aktif', keterangan: document.getElementById('ksbKet').value.trim() });
-                        toast('Kasbon baru berhasil ditambahkan.', 'success');
-                    }
-                    saveDB(); resetKsbForm(); renderAll();
-                });
-                document.getElementById('kasbonTableBody').addEventListener('click', function (e) {
-                    var cicilBtn = e.target.closest('[data-cicil-ksb]');
-                    if (cicilBtn) {
-                        var kc = db.kasbon.find(function (x) { return x.id === cicilBtn.getAttribute('data-cicil-ksb'); }); if (!kc) return;
-                        var c = calcKasbon(kc);
-                        var bayar = Math.min(c.cicilanPerBulan, c.sisaTagihan);
-                        kc.sudahDibayar = Math.min(c.totalTagihan, c.sudahDibayar + bayar);
-                        if (c.totalTagihan - kc.sudahDibayar <= 1) { kc.sudahDibayar = c.totalTagihan; kc.status = 'Lunas'; }
-                        db.riwayatPembayaran.push({ id: uid('pay'), empId: kc.empId, jenis: 'Cicilan Kasbon', tanggal: todayISO(), nominal: bayar, catatan: kc.status === 'Lunas' ? 'Pelunasan Kasbon' : 'Cicilan Kasbon' });
-                        saveDB(); renderAll(); toast('Cicilan kasbon berhasil dicatat.', 'success'); return;
-                    }
-                    var lunasBtn = e.target.closest('[data-lunas-ksb]');
-                    if (lunasBtn) {
-                        var kl = db.kasbon.find(function (x) { return x.id === lunasBtn.getAttribute('data-lunas-ksb'); }); if (!kl) return;
-                        var cl = calcKasbon(kl);
-                        var sisa = cl.sisaTagihan;
-                        kl.sudahDibayar = cl.totalTagihan; kl.status = 'Lunas';
-                        if (sisa > 0) db.riwayatPembayaran.push({ id: uid('pay'), empId: kl.empId, jenis: 'Cicilan Kasbon', tanggal: todayISO(), nominal: sisa, catatan: 'Pelunasan Kasbon' });
-                        saveDB(); renderAll(); toast('Kasbon ditandai Lunas!', 'success'); return;
-                    }
-                    var editBtn = e.target.closest('[data-edit-ksb]');
-                    if (editBtn) {
-                        var ke = db.kasbon.find(function (x) { return x.id === editBtn.getAttribute('data-edit-ksb'); }); if (!ke) return;
-                        document.getElementById('ksbEditId').value = ke.id;
-                        document.getElementById('ksbEmp').value = ke.empId;
-                        document.getElementById('ksbTanggal').value = ke.tanggal;
-                        document.getElementById('ksbPokok').value = ke.pokok;
-                        document.getElementById('ksbTenor').value = ke.tenor;
-                        document.getElementById('ksbKet').value = ke.keterangan || '';
-                        document.getElementById('ksbFormTitle').textContent = 'Edit Kasbon';
-                        document.getElementById('btnSubmitKsb').querySelector('span').textContent = 'Update Kasbon';
-                        document.getElementById('btnCancelKsbEdit').classList.remove('hidden');
-                        updateKasbonPreview(); return;
-                    }
-                    var delBtn = e.target.closest('[data-del-ksb]');
-                    if (delBtn) {
-                        var kid = delBtn.getAttribute('data-del-ksb');
-                        db.kasbon = db.kasbon.filter(function (x) { return x.id !== kid; });
-                        saveDB(); renderAll(); toast('Data kasbon dihapus.', 'info');
-                    }
-                });
-                ['filterKsbEmp', 'filterKsbStatus', 'filterKsbDari', 'filterKsbSampai'].forEach(function (fid) { document.getElementById(fid).addEventListener('change', renderKasbon); });
-                document.getElementById('btnResetFilterKsb').addEventListener('click', function () {
-                    document.getElementById('filterKsbEmp').value = '';
-                    document.getElementById('filterKsbStatus').value = '';
-                    document.getElementById('filterKsbDari').value = '';
-                    document.getElementById('filterKsbSampai').value = '';
-                    renderKasbon();
-                });
-                document.getElementById('btnExportExcelKsb').addEventListener('click', exportExcelKasbon);
-                document.getElementById('btnExportPdfKsb').addEventListener('click', exportPdfKasbon);
-
-                // ---- Pengaturan Bunga ----
-                document.querySelectorAll('[data-preset-bunga]').forEach(function (btn) {
-                    btn.addEventListener('click', function () { document.getElementById('inputBungaPersen').value = btn.getAttribute('data-preset-bunga'); updateSimulation(); });
-                });
-                ['inputBungaPersen', 'simPokok', 'simTenor'].forEach(function (id) { document.getElementById(id).addEventListener('input', updateSimulation); });
-                document.getElementById('formBunga').addEventListener('submit', function (e) {
-                    e.preventDefault();
-                    var newRate = Math.max(0, Number(document.getElementById('inputBungaPersen').value) || 0);
-                    db.settings.bungaPersen = newRate;
-                    if (document.getElementById('chkRecalcKasbon').checked) {
-                        var count = 0;
-                        db.kasbon.forEach(function (k) { if (calcKasbon(k).status === 'Aktif') { k.bungaPersen = newRate; count += 1; } });
-                        toast('Bunga diubah ke ' + newRate + '% & ' + count + ' kasbon aktif dihitung ulang.', 'success');
-                    } else { toast('Bunga default diubah ke ' + newRate + '% / bulan.', 'success'); }
-                    document.getElementById('chkRecalcKasbon').checked = false;
-                    saveDB(); renderAll();
-                });
-
-                // ---- Laporan & Backup (Filter + Export PDF/Excel) ----
-                ['filterLapEmp', 'filterLapKategori', 'filterLapDari', 'filterLapSampai'].forEach(function (fid) {
-                    document.getElementById(fid).addEventListener('change', renderLaporanPreview);
-                });
-                document.getElementById('btnResetFilterLap').addEventListener('click', function () {
-                    document.getElementById('filterLapEmp').value = '';
-                    document.getElementById('filterLapKategori').value = '';
-                    document.getElementById('filterLapDari').value = '';
-                    document.getElementById('filterLapSampai').value = '';
-                    renderLaporanPreview();
-                });
-                document.getElementById('btnExportExcelLap').addEventListener('click', exportExcelLaporan);
-                document.getElementById('btnExportPdfLap').addEventListener('click', exportPdfLaporan);
-
-                document.getElementById('btnSendWa').addEventListener('click', function () {
-                    var st = getGlobalStats(), map = getEmpSimpananMap();
-                    var lines = [
-                        '*REKAP KOPERASI PURNAMA NET*',
-                        'Tanggal: ' + formatDate(todayISO()),
-                        '----------------------------',
-                        'Total Saldo Terkumpul (Masuk): ' + formatRp(st.totalSaldoTerkumpul),
-                        '- Simpanan Pokok: ' + formatRp(st.totalPokok),
-                        '- Simpanan Wajib: ' + formatRp(st.totalWajib),
-                        '- Bunga Diterima (Masuk): ' + formatRp(st.totalBungaDiterima),
-                        '',
-                        'Bunga Pending (Belum Dibayar): ' + formatRp(st.totalBungaPending),
-                        'Total Kasbon Aktif (Sisa): ' + formatRp(st.totalKasbonAktifSisa),
-                        '----------------------------',
-                        '*Simpanan per Karyawan:*'
-                    ];
-                    db.karyawan.forEach(function (e) {
-                        var m = map[e.id] || { pokok: 0, wajib: 0, total: 0 };
-                        lines.push('• ' + e.nama + ': Pokok ' + formatRp(m.pokok) + ' | Wajib ' + formatRp(m.wajib) + ' (Total: ' + formatRp(m.total) + ')');
-                    });
-                    window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank');
-                });
-
-                document.getElementById('btnExportAllCsv').addEventListener('click', function () {
-                    var rows = [['Tipe', 'Tanggal', 'Karyawan', 'Jenis/Status', 'Nominal/Pokok', 'Keterangan']];
-                    db.simpanan.forEach(function (s) { rows.push(['Simpanan', s.tanggal, getEmpName(s.empId), s.jenis, s.nominal, s.keterangan || '']); });
-                    db.kasbon.forEach(function (k) { var c = calcKasbon(k); rows.push(['Kasbon', k.tanggal, getEmpName(k.empId), c.status, c.pokok, k.keterangan || '']); });
-                    var csv = rows.map(function (r) { return r.map(function (cell) { return '"' + String(cell).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
-                    var a = document.createElement('a');
-                    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
-                    a.download = 'Rekap_Koperasi_PurnamaNet_' + todayISO() + '.csv';
-                    a.click();
-                    toast('Export CSV berhasil!', 'success');
-                });
-
-                document.getElementById('btnBackupJson').addEventListener('click', function () {
-                    var a = document.createElement('a');
-                    a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
-                    a.download = 'Backup_Koperasi_PurnamaNet_' + todayISO() + '.json';
-                    a.click();
-                    toast('Backup JSON berhasil diunduh.', 'success');
-                });
-
-                document.getElementById('inputRestoreJson').addEventListener('change', function (e) {
-                    var file = e.target.files[0]; if (!file) return;
-                    var reader = new FileReader();
-                    reader.onload = function (ev) {
-                        try {
-                            var parsed = JSON.parse(ev.target.result);
-                            if (!Array.isArray(parsed.karyawan) || !Array.isArray(parsed.simpanan) || !Array.isArray(parsed.kasbon)) throw new Error('Struktur JSON tidak valid');
-                            db = parsed;
-                            if (!db.settings) db.settings = { bungaPersen: 5 };
-                            if (!Array.isArray(db.riwayatPembayaran)) db.riwayatPembayaran = [];
-                            saveDB(); renderAll(); toast('Restore data JSON berhasil!', 'success');
-                        } catch (err) { toast('File JSON tidak valid.', 'error'); }
-                    };
-                    reader.readAsText(file);
-                    e.target.value = '';
-                });
-
-                document.getElementById('btnResetData').addEventListener('click', function () {
-                    db = getSeedData(); saveDB(); renderAll(); toast('Data dikembalikan ke data awal (6 karyawan).', 'info');
-                });
-
-                renderAll();
-            });
-        })();
-      <script>
-const CONFIG_SHEETS = {
-  apiUrl: "https://script.google.com/macros/s/https://script.google.com/macros/s/AKfycbyKvqDjl4iG6aIof6D27JaT6Fyqw9ovX6FegGtAyq2vlMB1MrhlXhEVI1JElOQj7N6ftg/exec",
-  cacheKey: "purnama_net_koperasi_sheets_cache_v23",
-  queueKey: "purnama_net_koperasi_pending_queue_v23"
-};
-
-function setSyncBadge(text, mode = "info") {
-  const el = document.getElementById("syncStatus");
-  if (!el) return;
-  el.textContent = text;
-  el.dataset.mode = mode;
-}
-
-function getPendingQueue() {
-  try {
-    return JSON.parse(localStorage.getItem(CONFIG_SHEETS.queueKey) || "[]");
-  } catch {
-    return [];
-  }
-}
-
-function savePendingQueue(queue) {
-  localStorage.setItem(CONFIG_SHEETS.queueKey, JSON.stringify(queue));
-}
-
-async function pullDataFromSheets() {
-  setSyncBadge("Menyinkronkan...", "loading");
-  try {
-    const res = await fetch(CONFIG_SHEETS.apiUrl, { cache: "no-store" });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const json = await res.json();
-    if (!json.ok) throw new Error(json.error || "Respon Sheets gagal");
-
-    localStorage.setItem(CONFIG_SHEETS.cacheKey, JSON.stringify({
-      syncedAt: new Date().toISOString(),
-      data: json.data
-    }));
-
-    setSyncBadge("Terhubung ke Sheets", "ok");
-    return { ok: true, source: "sheets", data: json.data };
-  } catch (err) {
-    const raw = localStorage.getItem(CONFIG_SHEETS.cacheKey);
-    const cached = raw ? JSON.parse(raw) : null;
-    setSyncBadge("Mode Cache Lokal", "warn");
-    return {
-      ok: Boolean(cached),
-      source: "cache",
-      data: cached ? cached.data : null,
-      error: err.message
-    };
-  }
-}
-
-async function pushRowToSheets(sheetName, rowArray) {
-  const payload = { action: "append", sheet: sheetName, row: rowArray };
-  try {
-    const res = await fetch(CONFIG_SHEETS.apiUrl, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(payload)
-    });
-    const json = await res.json();
-    if (!json.ok) throw new Error(json.error || "Gagal simpan ke Sheets");
-    setSyncBadge("Tersimpan ke Sheets", "ok");
-    return json;
-  } catch (err) {
-    const queue = getPendingQueue();
-    queue.push({ ...payload, queuedAt: new Date().toISOString() });
-    savePendingQueue(queue);
-    setSyncBadge(`Antre sync (${queue.length})`, "warn");
-    return { ok: false, queued: true, error: err.message };
-  }
-}
-
-async function flushPendingQueue() {
-  const queue = getPendingQueue();
-  if (!queue.length) return;
-
-  const remaining = [];
-  for (const item of queue) {
-    try {
-      const res = await fetch(CONFIG_SHEETS.apiUrl, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify({ action: item.action, sheet: item.sheet, row: item.row })
-      });
-      const json = await res.json();
-      if (!json.ok) remaining.push(item);
-    } catch {
-      remaining.push(item);
-    }
-  }
-  savePendingQueue(remaining);
-  setSyncBadge(remaining.length ? `Antre sync (${remaining.length})` : "Terhubung ke Sheets", remaining.length ? "warn" : "ok");
-}
-
-// Contoh pemakaian saat halaman dibuka
-async function initKoperasiWithSheets() {
-  await flushPendingQueue();
-  const result = await pullDataFromSheets();
-  if (!result.ok || !result.data) return;
-
-  // TODO: hubungkan ke variabel state & fungsi render di index.html Anda
-  // Contoh:
-  // state.karyawan = result.data.Karyawan || [];
-  // state.simpanan = result.data.Simpanan || [];
-  // state.kasbon = result.data.Kasbon || [];
-  // state.riwayatPembayaran = result.data.Riwayat_Pembayaran || [];
-  // renderAll();
-}
-</script>
-    </script>
-</body>
-</html>
