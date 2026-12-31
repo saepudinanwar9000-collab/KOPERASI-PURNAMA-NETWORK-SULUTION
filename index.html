@@ -1243,7 +1243,7 @@
                     setStatus('Tersambung ke Spreadsheet', '#047857');
                 }).catch(function (err) {
                     syncing = false; again = false;
-                    setStatus(err.message === 'PIN' ? 'PIN salah - ketuk ulangi' : 'Belum tersinkron - ketuk ulangi', '#be123c');
+                    setStatus(err.message === 'PIN' ? 'PIN salah - ketuk ulangi' : 'Gagal: ' + String(err.message).slice(0, 90), '#be123c');
                 });
             }
 
