@@ -1,3 +1,44 @@
+const CONFIG_SHEETS = {
+  apiUrl: "https://script.google.com/macros/s/GANTI_DENGAN_URL_EXEC_ANDA/exec",
+  cacheKey: "purnama_net_koperasi_sheets_cache_v23"
+};
+
+async function pullDataFromSheets() {
+  try {
+    const res = await fetch(CONFIG_SHEETS.apiUrl, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || "Respon Sheets gagal");
+
+    localStorage.setItem(CONFIG_SHEETS.cacheKey, JSON.stringify({
+      syncedAt: new Date().toISOString(),
+      data: json.data
+    }));
+    return { ok: true, source: "sheets", data: json.data };
+  } catch (err) {
+    const raw = localStorage.getItem(CONFIG_SHEETS.cacheKey);
+    const cached = raw ? JSON.parse(raw) : null;
+    return {
+      ok: Boolean(cached),
+      source: "cache",
+      data: cached ? cached.data : null,
+      error: err.message
+    };
+  }
+}
+
+async function pushRowToSheets(sheetName, rowArray) {
+  const res = await fetch(CONFIG_SHEETS.apiUrl, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({
+      action: "append",
+      sheet: sheetName,
+      row: rowArray
+    })
+  });
+  return await res.json();
+}
 <!DOCTYPE html>
 <html lang="id" class="transition-colors duration-200">
 <head>
