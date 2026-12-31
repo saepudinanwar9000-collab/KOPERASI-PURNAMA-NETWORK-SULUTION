@@ -1,1 +1,2193 @@
-hello
+<!DOCTYPE html>
+<html lang="id" class="transition-colors duration-200">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Koperasi Karyawan WiFi - Purnama Net</title>
+    <!-- Konfigurasi Tailwind Dark Mode (class) -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+                    }
+                }
+            }
+        };
+    </script>
+    <!-- Inisialisasi tema lebih awal agar tidak berkedip saat memuat halaman -->
+    <script>
+        (function () {
+            try {
+                var savedTheme = localStorage.getItem('koperasi_purnama_net_theme');
+                if (savedTheme === 'dark') {
+                    document.documentElement.classList.add('dark');
+                } else {
+                    document.documentElement.classList.remove('dark');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <!-- Library Export Excel (SheetJS) & PDF (jsPDF + AutoTable) -->
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
+    <style>
+        body {
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+        }
+        .nav-btn.active {
+            background-color: #059669;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(5, 150, 105, 0.35);
+        }
+        .nav-btn.active i {
+            color: #ffffff;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .page-section:not(.hidden) {
+            animation: fadeIn 0.2s ease-out;
+        }
+        /* Custom Scrollbar Light & Dark */
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+        .dark ::-webkit-scrollbar-track { background: #1e293b; }
+        .dark ::-webkit-scrollbar-thumb { background: #475569; }
+        .dark ::-webkit-scrollbar-thumb:hover { background: #64748b; }
+    </style>
+</head>
+<body class="bg-slate-100 text-slate-800 dark:bg-slate-950 dark:text-slate-100 antialiased transition-colors duration-200 overflow-x-hidden">
+
+    <!-- Toast Container -->
+    <div id="toastContainer" class="fixed bottom-4 right-4 z-[60] flex flex-col gap-2 max-w-xs w-full pointer-events-none px-4 sm:px-0"></div>
+
+    <!-- Mobile Backdrop -->
+    <div id="mobileBackdrop" class="fixed inset-0 bg-slate-900/60 dark:bg-black/70 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity" aria-hidden="true"></div>
+
+    <div class="min-h-screen flex w-full">
+        <!-- Sidebar Kiri -->
+        <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-slate-900 dark:bg-slate-900 text-white flex flex-col transform -translate-x-full transition-transform duration-200 ease-in-out lg:translate-x-0 lg:static lg:inset-auto shrink-0 shadow-2xl lg:shadow-none border-r border-slate-800">
+            <!-- Brand Header -->
+            <div class="h-16 px-4 sm:px-5 flex items-center justify-between border-b border-slate-800 shrink-0">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-400 to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-900/40 shrink-0">
+                        <i class="fa-solid fa-wifi text-white text-sm"></i>
+                    </div>
+                    <div class="min-w-0">
+                        <h1 class="font-bold text-sm leading-tight tracking-tight text-white truncate">Purnama Net</h1>
+                        <p class="text-[11px] text-emerald-400 font-medium truncate">Koperasi Karyawan</p>
+                    </div>
+                </div>
+                <button id="btnCloseSidebar" type="button" class="lg:hidden p-2 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition cursor-pointer" aria-label="Tutup menu">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Navigation -->
+            <nav class="flex-1 p-3 space-y-1 overflow-y-auto">
+                <p class="px-3 pt-2 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">Menu Utama</p>
+                <button type="button" data-nav="dashboard" class="nav-btn active w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer text-left">
+                    <i class="fa-solid fa-chart-pie w-5 text-center text-slate-400 shrink-0"></i>
+                    <span class="truncate">Dashboard</span>
+                </button>
+                <button type="button" data-nav="pembayaran" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer text-left">
+                    <i class="fa-solid fa-money-bill-wave w-5 text-center text-slate-400 shrink-0"></i>
+                    <span class="flex-1 truncate">Pembayaran</span>
+                    <span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 shrink-0">Setor</span>
+                </button>
+                <button type="button" data-nav="karyawan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer text-left">
+                    <i class="fa-solid fa-users w-5 text-center text-slate-400 shrink-0"></i>
+                    <span class="truncate">Data Karyawan</span>
+                </button>
+                <button type="button" data-nav="simpanan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer text-left">
+                    <i class="fa-solid fa-piggy-bank w-5 text-center text-slate-400 shrink-0"></i>
+                    <span class="truncate">Simpanan Pokok &amp; Wajib</span>
+                </button>
+                <button type="button" data-nav="kasbon" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer text-left">
+                    <i class="fa-solid fa-hand-holding-dollar w-5 text-center text-slate-400 shrink-0"></i>
+                    <span class="flex-1 truncate">Kasbon &amp; Bunga</span>
+                    <span id="sidebarBungaBadge" class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-slate-800 text-emerald-400 border border-slate-700 shrink-0">5%</span>
+                </button>
+
+                <p class="px-3 pt-4 pb-1 text-[10px] font-bold uppercase tracking-wider text-slate-500">Pengaturan &amp; Data</p>
+                <button type="button" data-nav="bunga" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer text-left">
+                    <i class="fa-solid fa-percent w-5 text-center text-slate-400 shrink-0"></i>
+                    <span class="truncate">Pengaturan Bunga</span>
+                </button>
+                <button type="button" data-nav="laporan" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition cursor-pointer text-left">
+                    <i class="fa-solid fa-file-export w-5 text-center text-slate-400 shrink-0"></i>
+                    <span class="truncate">Laporan &amp; Backup</span>
+                </button>
+            </nav>
+
+            <!-- Sidebar Footer dengan Toggle Tema -->
+            <div class="p-4 border-t border-slate-800 text-xs text-slate-400 space-y-3 shrink-0">
+                <button type="button" id="btnThemeSidebar" class="w-full flex items-center justify-between px-3 py-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-slate-200 transition cursor-pointer">
+                    <span class="flex items-center gap-2 font-medium">
+                        <i id="themeIconSidebar" class="fa-solid fa-moon text-amber-400"></i>
+                        <span id="themeTextSidebar">Mode Gelap</span>
+                    </span>
+                    <span id="themeSwitchPill" class="w-8 h-4 rounded-full bg-slate-600 relative transition-colors duration-200 inline-flex items-center px-0.5">
+                        <span id="themeSwitchDot" class="w-3 h-3 rounded-full bg-white shadow transform transition-transform duration-200 translate-x-0"></span>
+                    </span>
+                </button>
+                <div>
+                    <div class="flex items-center justify-between mb-1">
+                        <span>Bunga Flat/Bln</span>
+                        <span id="sidebarBungaFooter" class="font-bold text-emerald-400">5%</span>
+                    </div>
+                    <p class="text-[11px] text-slate-500">Data tersimpan otomatis di browser (localStorage).</p>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Wrapper -->
+        <div class="flex-1 flex flex-col min-w-0 w-full">
+            <!-- Top Header (Sticky & Responsif) -->
+            <header class="h-16 bg-white/95 dark:bg-slate-900/95 backdrop-blur-sm border-b border-slate-200 dark:border-slate-800 px-3 sm:px-6 flex items-center justify-between gap-2 sticky top-0 z-20 transition-colors duration-200">
+                <div class="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <button id="btnOpenSidebar" type="button" class="lg:hidden p-2 -ml-1 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl cursor-pointer transition shrink-0" aria-label="Buka menu">
+                        <i class="fa-solid fa-bars text-lg"></i>
+                    </button>
+                    <div class="min-w-0">
+                        <h2 id="headerTitle" class="text-sm sm:text-base lg:text-lg font-bold text-slate-800 dark:text-white truncate">Dashboard</h2>
+                        <p id="headerSubtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 hidden sm:block truncate">Ringkasan keuangan Koperasi Karyawan Purnama Net</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2 shrink-0">
+                    <!-- Badge Bunga -->
+                    <span class="hidden md:inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">
+                        <i class="fa-solid fa-circle-check text-[10px]"></i>
+                        Bunga <span id="headerBungaLabel">5%</span>/bln
+                    </span>
+                    <!-- Toggle Mode Terang / Gelap di Header -->
+                    <button type="button" id="btnThemeHeader" class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 transition cursor-pointer shrink-0" title="Ganti Mode Terang / Gelap" aria-label="Ganti Mode Terang / Gelap">
+                        <i id="themeIconHeader" class="fa-solid fa-moon text-indigo-600 dark:text-amber-400 text-sm"></i>
+                        <span id="themeTextHeader" class="hidden xs:inline sm:inline">Gelap</span>
+                    </button>
+                </div>
+            </header>
+
+            <!-- Content Area -->
+            <main class="flex-1 p-3 sm:p-5 lg:p-6 max-w-7xl w-full mx-auto space-y-5 sm:space-y-6">
+
+                <!-- ==================== 1. DASHBOARD ==================== -->
+                <section id="page-dashboard" class="page-section space-y-5 sm:space-y-6">
+                    <!-- Hero Card: Total Saldo Terkumpul (Masuk) -->
+                    <div class="rounded-2xl sm:rounded-3xl bg-gradient-to-br from-emerald-600 via-teal-600 to-slate-900 dark:from-emerald-700 dark:via-teal-800 dark:to-slate-950 text-white p-5 sm:p-7 lg:p-8 shadow-xl relative overflow-hidden">
+                        <div class="absolute -right-10 -top-10 w-44 h-44 bg-white/10 rounded-full blur-2xl pointer-events-none"></div>
+                        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+                            <div class="min-w-0">
+                                <p class="text-emerald-100 text-[11px] sm:text-xs font-semibold uppercase tracking-wider flex items-center gap-2">
+                                    <i class="fa-solid fa-vault"></i> Total Saldo Terkumpul (Masuk)
+                                </p>
+                                <h3 id="dashSaldoTerkumpul" class="text-2xl sm:text-3xl lg:text-4xl xl:text-5xl font-extrabold tracking-tight mt-1.5 sm:mt-2 break-words">Rp 0</h3>
+                                <p class="text-[11px] sm:text-xs text-emerald-100/90 mt-2">
+                                    Dihitung dari <strong>Simpanan Pokok + Simpanan Wajib + Bunga Diterima</strong> (Bunga Pending tidak dimasukkan).
+                                </p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <span class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 text-[11px] sm:text-xs font-medium">
+                                    Pokok: <strong id="dashPillPokok">Rp 0</strong>
+                                </span>
+                                <span class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-white/15 backdrop-blur-sm border border-white/20 text-[11px] sm:text-xs font-medium">
+                                    Wajib: <strong id="dashPillWajib">Rp 0</strong>
+                                </span>
+                                <span class="px-2.5 sm:px-3 py-1.5 rounded-xl bg-emerald-400/25 backdrop-blur-sm border border-emerald-300/30 text-[11px] sm:text-xs font-medium">
+                                    Bunga Masuk: <strong id="dashPillBungaMasuk">Rp 0</strong>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Metric Cards -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-5 gap-3 sm:gap-4">
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm transition-colors duration-200">
+                            <div class="flex items-center justify-between mb-2.5 sm:mb-3">
+                                <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Total Simpanan</span>
+                                <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0"><i class="fa-solid fa-piggy-bank"></i></div>
+                            </div>
+                            <p id="dashTotalSimpanan" class="text-lg sm:text-xl font-bold text-slate-800 dark:text-white">Rp 0</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Pokok + Wajib</p>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm transition-colors duration-200">
+                            <div class="flex items-center justify-between mb-2.5 sm:mb-3">
+                                <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Bunga Diterima</span>
+                                <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0"><i class="fa-solid fa-circle-check"></i></div>
+                            </div>
+                            <p id="dashBungaDiterima" class="text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400">Rp 0</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Masuk ke saldo</p>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-amber-200 dark:border-amber-800/60 shadow-sm transition-colors duration-200">
+                            <div class="flex items-center justify-between mb-2.5 sm:mb-3">
+                                <span class="text-[11px] font-semibold text-amber-700 dark:text-amber-400 uppercase">Bunga Pending</span>
+                                <div class="w-9 h-9 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0"><i class="fa-solid fa-clock"></i></div>
+                            </div>
+                            <p id="dashBungaPending" class="text-lg sm:text-xl font-bold text-amber-600 dark:text-amber-400">Rp 0</p>
+                            <p class="text-[11px] text-amber-700/80 dark:text-amber-400/80 mt-1">Belum dibayar (terpisah)</p>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm transition-colors duration-200">
+                            <div class="flex items-center justify-between mb-2.5 sm:mb-3">
+                                <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Kasbon Aktif</span>
+                                <div class="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0"><i class="fa-solid fa-hand-holding-dollar"></i></div>
+                            </div>
+                            <p id="dashKasbonAktif" class="text-lg sm:text-xl font-bold text-rose-600 dark:text-rose-400">Rp 0</p>
+                            <p id="dashKasbonCount" class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">0 pinjaman aktif</p>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-800 shadow-sm sm:col-span-2 xl:col-span-1 transition-colors duration-200">
+                            <div class="flex items-center justify-between mb-2.5 sm:mb-3">
+                                <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Sisa Kas Bersih</span>
+                                <div class="w-9 h-9 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0"><i class="fa-solid fa-wallet"></i></div>
+                            </div>
+                            <p id="dashSisaKas" class="text-lg sm:text-xl font-bold text-teal-700 dark:text-teal-400">Rp 0</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-1">Saldo - Sisa Tagihan</p>
+                        </div>
+                    </div>
+
+                    <!-- Ringkasan per Karyawan -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 transition-colors duration-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 class="font-bold text-slate-800 dark:text-white text-base">Ringkasan per Karyawan</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Rekap total Simpanan Pokok, Wajib, dan sisa tagihan kasbon aktif tiap anggota.</p>
+                            </div>
+                            <span id="dashEmpCount" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 w-fit">6 Karyawan</span>
+                        </div>
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                            <table class="w-full min-w-[680px] text-sm text-left">
+                                <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-xs uppercase border-b border-slate-200 dark:border-slate-700">
+                                    <tr>
+                                        <th class="px-4 py-3 font-semibold">Nama Karyawan</th>
+                                        <th class="px-4 py-3 font-semibold text-right">Simpanan Pokok</th>
+                                        <th class="px-4 py-3 font-semibold text-right">Simpanan Wajib</th>
+                                        <th class="px-4 py-3 font-semibold text-right">Total Simpanan</th>
+                                        <th class="px-4 py-3 font-semibold text-center">Kasbon Aktif</th>
+                                        <th class="px-4 py-3 font-semibold text-right">Sisa Tagihan</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="dashSummaryBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                                <tfoot id="dashSummaryFoot" class="bg-slate-50 dark:bg-slate-800/60 font-bold text-slate-800 dark:text-slate-100 border-t-2 border-slate-200 dark:border-slate-700"></tfoot>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== 2. PEMBAYARAN (SETOR & CICILAN) ==================== -->
+                <section id="page-pembayaran" class="page-section hidden space-y-5 sm:space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                        <!-- Form 1: Setor Simpanan Pokok / Wajib -->
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 flex flex-col transition-colors duration-200">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-piggy-bank text-lg"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-slate-800 dark:text-white text-base">Setor Simpanan Pokok / Wajib</h3>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Nominal terisi otomatis sesuai default karyawan.</p>
+                                </div>
+                            </div>
+                            <form id="formPaySimpanan" class="space-y-3.5 flex-1 flex flex-col justify-between">
+                                <div class="space-y-3.5">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Karyawan *</label>
+                                        <select id="paySimpEmp" required class="w-full px-3 py-2.5 text-sm border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-emerald-500"></select>
+                                    </div>
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Jenis Simpanan *</label>
+                                            <select id="paySimpJenis" required class="w-full px-3 py-2.5 text-sm border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-emerald-500">
+                                                <option value="Wajib">Simpanan Wajib</option>
+                                                <option value="Pokok">Simpanan Pokok</option>
+                                            </select>
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tanggal *</label>
+                                            <input id="paySimpTanggal" type="date" required class="w-full px-3 py-2.5 text-sm border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-emerald-500">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nominal Setor (Rp) *</label>
+                                        <input id="paySimpNominal" type="number" min="1" required class="w-full px-3 py-2.5 text-sm font-bold text-slate-800 dark:text-white bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500">
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Catatan</label>
+                                        <input id="paySimpKet" type="text" placeholder="Contoh: Setoran bulan Desember 2026" class="w-full px-3 py-2.5 text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500">
+                                    </div>
+                                </div>
+                                <button type="submit" class="cursor-pointer w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm py-3 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-sm mt-2">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    <span>Catat Pembayaran Simpanan</span>
+                                </button>
+                            </form>
+                        </div>
+
+                        <!-- Form 2: Bayar Cicilan / Pelunasan Kasbon -->
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 flex flex-col transition-colors duration-200">
+                            <div class="flex items-center gap-3 mb-4">
+                                <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/60 text-amber-600 dark:text-amber-400 flex items-center justify-center shrink-0">
+                                    <i class="fa-solid fa-hand-holding-dollar text-lg"></i>
+                                </div>
+                                <div>
+                                    <h3 class="font-bold text-slate-800 dark:text-white text-base">Bayar Cicilan / Pelunasan Kasbon</h3>
+                                    <p class="text-xs text-slate-500 dark:text-slate-400">Bunga otomatis pindah dari Pending ke Diterima.</p>
+                                </div>
+                            </div>
+                            <form id="formPayKasbon" class="space-y-3.5 flex-1 flex flex-col justify-between">
+                                <div class="space-y-3.5">
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Pilih Kasbon Aktif *</label>
+                                        <select id="payKsbSelect" required class="w-full px-3 py-2.5 text-sm border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-amber-500"></select>
+                                    </div>
+
+                                    <div id="payKsbSummary" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-xl p-3 text-xs">
+                                        <div><span class="text-amber-700 dark:text-amber-400 block">Pokok</span><strong id="pkSumPokok" class="text-slate-800 dark:text-slate-100">Rp 0</strong></div>
+                                        <div><span class="text-amber-700 dark:text-amber-400 block">Bunga</span><strong id="pkSumBunga" class="text-slate-800 dark:text-slate-100">Rp 0</strong></div>
+                                        <div><span class="text-amber-700 dark:text-amber-400 block">Total Tagihan</span><strong id="pkSumTotal" class="text-slate-900 dark:text-white">Rp 0</strong></div>
+                                        <div><span class="text-amber-700 dark:text-amber-400 block">Sudah Dibayar</span><strong id="pkSumDibayar" class="text-emerald-700 dark:text-emerald-400">Rp 0</strong></div>
+                                        <div class="col-span-2"><span class="text-amber-700 dark:text-amber-400 block">Sisa Tagihan</span><strong id="pkSumSisa" class="text-rose-600 dark:text-rose-400 text-sm">Rp 0</strong></div>
+                                    </div>
+
+                                    <div class="flex flex-wrap gap-2">
+                                        <button id="btnPayFillCicilan" type="button" class="cursor-pointer px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 text-xs font-semibold transition">
+                                            <i class="fa-solid fa-bolt mr-1"></i> Isi 1x Cicilan
+                                        </button>
+                                        <button id="btnPayFillLunas" type="button" class="cursor-pointer px-3 py-1.5 rounded-lg bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 text-xs font-semibold transition">
+                                            <i class="fa-solid fa-check-double mr-1"></i> Lunasi Semua
+                                        </button>
+                                    </div>
+
+                                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nominal Bayar (Rp) *</label>
+                                            <input id="payKsbNominal" type="number" min="1" required class="w-full px-3 py-2.5 text-sm font-bold text-slate-800 dark:text-white bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-amber-500">
+                                        </div>
+                                        <div>
+                                            <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tanggal *</label>
+                                            <input id="payKsbTanggal" type="date" required class="w-full px-3 py-2.5 text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-amber-500">
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Catatan</label>
+                                        <input id="payKsbKet" type="text" placeholder="Contoh: Cicilan ke-2" class="w-full px-3 py-2.5 text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-amber-500">
+                                    </div>
+                                </div>
+                                <button id="btnSubmitPayKsb" type="submit" class="cursor-pointer w-full bg-amber-500 hover:bg-amber-600 disabled:opacity-50 text-white font-semibold text-sm py-3 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-sm mt-2">
+                                    <i class="fa-solid fa-circle-check"></i>
+                                    <span>Catat Pembayaran Cicilan</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+
+                    <!-- Riwayat Pembayaran Terpadu -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4 transition-colors duration-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+                            <div>
+                                <h3 class="font-bold text-slate-800 dark:text-white text-base">Riwayat Pembayaran Terpadu</h3>
+                                <p id="riwayatPayInfo" class="text-xs text-slate-500 dark:text-slate-400">Seluruh pembayaran Simpanan Pokok, Wajib, dan Cicilan Kasbon.</p>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700/80 items-end">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Karyawan</label>
+                                <select id="filterPayEmp" class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <option value="">Semua Karyawan</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Jenis Pembayaran</label>
+                                <select id="filterPayJenis" class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <option value="">Semua Jenis</option>
+                                    <option value="Pokok">Simpanan Pokok</option>
+                                    <option value="Wajib">Simpanan Wajib</option>
+                                    <option value="Cicilan Kasbon">Cicilan Kasbon</option>
+                                </select>
+                            </div>
+                            <button id="btnResetFilterPay" type="button" class="cursor-pointer w-full sm:col-span-2 lg:col-span-1 bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 text-xs font-semibold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-rotate-left"></i> Reset Filter
+                            </button>
+                        </div>
+
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                            <table class="w-full min-w-[600px] text-sm text-left">
+                                <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-xs uppercase border-b border-slate-200 dark:border-slate-700">
+                                    <tr>
+                                        <th class="px-4 py-3 font-semibold">Tanggal</th>
+                                        <th class="px-4 py-3 font-semibold">Karyawan</th>
+                                        <th class="px-4 py-3 font-semibold">Jenis Pembayaran</th>
+                                        <th class="px-4 py-3 font-semibold">Catatan</th>
+                                        <th class="px-4 py-3 font-semibold text-right">Nominal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="riwayatPembayaranBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== 3. DATA KARYAWAN ==================== -->
+                <section id="page-karyawan" class="page-section hidden space-y-5 sm:space-y-6">
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 transition-colors duration-200">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 id="empFormTitle" class="font-bold text-slate-800 dark:text-white text-base">Tambah Karyawan Baru</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Atur nama, jabatan, nomor WA, serta nominal default simpanan pokok &amp; wajib.</p>
+                            </div>
+                            <button id="btnCancelEmpEdit" type="button" class="hidden cursor-pointer text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+                                Batal Edit
+                            </button>
+                        </div>
+                        <form id="formKaryawan" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 items-end">
+                            <input type="hidden" id="empEditId">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nama Lengkap *</label>
+                                <input id="empNama" type="text" required placeholder="Contoh: Ferry Purnama" class="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Jabatan</label>
+                                <input id="empJabatan" type="text" placeholder="Teknisi / Admin" class="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">No. WhatsApp</label>
+                                <input id="empWa" type="text" placeholder="0812xxxxxxxx" class="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Def. Pokok</label>
+                                    <input id="empDefPokok" type="number" min="0" value="100000" required class="w-full px-2.5 py-2 text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Def. Wajib</label>
+                                    <input id="empDefWajib" type="number" min="0" value="50000" required class="w-full px-2.5 py-2 text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500">
+                                </div>
+                            </div>
+                            <button type="submit" id="btnSubmitEmp" class="cursor-pointer w-full sm:col-span-2 lg:col-span-1 bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
+                                <i class="fa-solid fa-plus"></i> <span>Simpan Karyawan</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div id="karyawanGrid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4"></div>
+                </section>
+
+                <!-- ==================== 4. SIMPANAN POKOK & WAJIB ==================== -->
+                <section id="page-simpanan" class="page-section hidden space-y-5 sm:space-y-6">
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 transition-colors duration-200">
+                        <h3 class="font-bold text-slate-800 dark:text-white text-base mb-1">Rekap Simpanan per Karyawan</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Total Simpanan Pokok, Simpanan Wajib, gabungan, dan jumlah transaksi tiap karyawan.</p>
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                            <table class="w-full min-w-[580px] text-sm text-left">
+                                <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-xs uppercase border-b border-slate-200 dark:border-slate-700">
+                                    <tr>
+                                        <th class="px-4 py-3 font-semibold">Nama Karyawan</th>
+                                        <th class="px-4 py-3 font-semibold text-right">Total Pokok</th>
+                                        <th class="px-4 py-3 font-semibold text-right">Total Wajib</th>
+                                        <th class="px-4 py-3 font-semibold text-right">Total Gabungan</th>
+                                        <th class="px-4 py-3 font-semibold text-center">Jml Transaksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="rekapSimpananBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                                <tfoot id="rekapSimpananFoot" class="bg-slate-50 dark:bg-slate-800/60 font-bold text-slate-800 dark:text-slate-100 border-t-2 border-slate-200 dark:border-slate-700"></tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 transition-colors duration-200">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 id="simpFormTitle" class="font-bold text-slate-800 dark:text-white text-base">Tambah Transaksi Simpanan</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Nominal terisi otomatis sesuai pengaturan default karyawan.</p>
+                            </div>
+                            <button id="btnCancelSimpEdit" type="button" class="hidden cursor-pointer text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+                                Batal Edit
+                            </button>
+                        </div>
+                        <form id="formSimpanan" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+                            <input type="hidden" id="simpEditId">
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Karyawan *</label>
+                                <select id="simpEmp" required class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-emerald-500"></select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Jenis *</label>
+                                <select id="simpJenis" required class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <option value="Wajib">Wajib</option>
+                                    <option value="Pokok">Pokok</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tanggal *</label>
+                                <input id="simpTanggal" type="date" required class="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Nominal (Rp) *</label>
+                                <input id="simpNominal" type="number" min="1" required class="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Keterangan</label>
+                                <input id="simpKet" type="text" placeholder="Opsional" class="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <button type="submit" id="btnSubmitSimp" class="cursor-pointer w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
+                                <i class="fa-solid fa-plus"></i> <span>Simpan</span>
+                            </button>
+                        </form>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4 transition-colors duration-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-bold text-slate-800 dark:text-white text-base">Riwayat Transaksi Simpanan</h3>
+                                <p id="simpFilterInfo" class="text-xs text-slate-500 dark:text-slate-400">Menampilkan semua transaksi simpanan.</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button id="btnExportExcelSimp" type="button" class="cursor-pointer flex-1 sm:flex-none justify-center bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+                                    <i class="fa-solid fa-file-excel"></i> Export Excel
+                                </button>
+                                <button id="btnExportPdfSimp" type="button" class="cursor-pointer flex-1 sm:flex-none justify-center bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+                                    <i class="fa-solid fa-file-pdf"></i> Export PDF
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700/80 items-end">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Karyawan</label>
+                                <select id="filterSimpEmp" class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <option value="">Semua Karyawan</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Jenis</label>
+                                <select id="filterSimpJenis" class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <option value="">Semua Jenis</option>
+                                    <option value="Pokok">Pokok</option>
+                                    <option value="Wajib">Wajib</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Dari Tanggal</label>
+                                <input id="filterSimpDari" type="date" class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Sampai Tanggal</label>
+                                <input id="filterSimpSampai" type="date" class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <button id="btnResetFilterSimp" type="button" class="cursor-pointer w-full sm:col-span-2 lg:col-span-1 bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 text-xs font-semibold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-rotate-left"></i> Reset Filter
+                            </button>
+                        </div>
+
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                            <table class="w-full min-w-[660px] text-sm text-left">
+                                <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-xs uppercase border-b border-slate-200 dark:border-slate-700">
+                                    <tr>
+                                        <th class="px-4 py-3 font-semibold">Tanggal</th>
+                                        <th class="px-4 py-3 font-semibold">Karyawan</th>
+                                        <th class="px-4 py-3 font-semibold">Jenis</th>
+                                        <th class="px-4 py-3 font-semibold">Keterangan</th>
+                                        <th class="px-4 py-3 font-semibold text-right">Nominal</th>
+                                        <th class="px-4 py-3 font-semibold text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="riwayatSimpananBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== 5. KASBON & BUNGA ==================== -->
+                <section id="page-kasbon" class="page-section hidden space-y-5 sm:space-y-6">
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 transition-colors duration-200">
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                            <div>
+                                <h3 id="ksbFormTitle" class="font-bold text-slate-800 dark:text-white text-base">Tambah Kasbon Baru</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400">Menggunakan bunga flat <strong id="ksbFormBungaText" class="text-slate-700 dark:text-emerald-400">5%</strong> per bulan sesuai Pengaturan Bunga.</p>
+                            </div>
+                            <button id="btnCancelKsbEdit" type="button" class="hidden cursor-pointer text-xs font-semibold px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition">
+                                Batal Edit
+                            </button>
+                        </div>
+
+                        <form id="formKasbon" class="space-y-4">
+                            <input type="hidden" id="ksbEditId">
+                            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-3 items-end">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Karyawan *</label>
+                                    <select id="ksbEmp" required class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-amber-500"></select>
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tanggal *</label>
+                                    <input id="ksbTanggal" type="date" required class="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-amber-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Pokok Pinjaman (Rp) *</label>
+                                    <input id="ksbPokok" type="number" min="1000" required placeholder="500000" class="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-amber-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tenor (Bulan) *</label>
+                                    <input id="ksbTenor" type="number" min="1" max="60" value="3" required class="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-amber-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Keterangan</label>
+                                    <input id="ksbKet" type="text" placeholder="Keperluan mendadak" class="w-full px-3 py-2 text-sm bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 placeholder-slate-400 dark:placeholder-slate-500 border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-amber-500">
+                                </div>
+                                <button type="submit" id="btnSubmitKsb" class="cursor-pointer w-full bg-amber-500 hover:bg-amber-600 text-white font-semibold text-sm py-2.5 px-4 rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
+                                    <i class="fa-solid fa-plus"></i> <span>Simpan Kasbon</span>
+                                </button>
+                            </div>
+
+                            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-amber-50/70 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 rounded-xl p-3.5 text-xs">
+                                <div>
+                                    <span class="text-amber-700 dark:text-amber-400 block">Bunga / Bulan</span>
+                                    <strong id="ksbPrevRate" class="text-sm text-amber-900 dark:text-amber-200">5%</strong>
+                                </div>
+                                <div>
+                                    <span class="text-amber-700 dark:text-amber-400 block">Total Bunga</span>
+                                    <strong id="ksbPrevTotalBunga" class="text-sm text-amber-900 dark:text-amber-200">Rp 0</strong>
+                                </div>
+                                <div>
+                                    <span class="text-amber-700 dark:text-amber-400 block">Total Tagihan</span>
+                                    <strong id="ksbPrevTotalTagihan" class="text-sm text-amber-900 dark:text-amber-200">Rp 0</strong>
+                                </div>
+                                <div>
+                                    <span class="text-amber-700 dark:text-amber-400 block">Cicilan / Bulan</span>
+                                    <strong id="ksbPrevCicilan" class="text-sm text-amber-900 dark:text-amber-200">Rp 0</strong>
+                                </div>
+                            </div>
+                        </form>
+                    </div>
+
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4 transition-colors duration-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-bold text-slate-800 dark:text-white text-base">Daftar Kasbon Karyawan</h3>
+                                <p id="ksbFilterInfo" class="text-xs text-slate-500 dark:text-slate-400">Menampilkan semua data kasbon.</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button id="btnExportExcelKsb" type="button" class="cursor-pointer flex-1 sm:flex-none justify-center bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+                                    <i class="fa-solid fa-file-excel"></i> Export Excel
+                                </button>
+                                <button id="btnExportPdfKsb" type="button" class="cursor-pointer flex-1 sm:flex-none justify-center bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-3.5 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+                                    <i class="fa-solid fa-file-pdf"></i> Export PDF
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-slate-50 dark:bg-slate-800/50 p-3.5 rounded-xl border border-slate-200 dark:border-slate-700/80 items-end">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Karyawan</label>
+                                <select id="filterKsbEmp" class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-amber-500">
+                                    <option value="">Semua Karyawan</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Status</label>
+                                <select id="filterKsbStatus" class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-amber-500">
+                                    <option value="">Semua Status</option>
+                                    <option value="Aktif">Aktif</option>
+                                    <option value="Lunas">Lunas</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Dari Tanggal</label>
+                                <input id="filterKsbDari" type="date" class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Sampai Tanggal</label>
+                                <input id="filterKsbSampai" type="date" class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-amber-500">
+                            </div>
+                            <button id="btnResetFilterKsb" type="button" class="cursor-pointer w-full sm:col-span-2 lg:col-span-1 bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 text-xs font-semibold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-rotate-left"></i> Reset Filter
+                            </button>
+                        </div>
+
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                            <table class="w-full min-w-[980px] text-sm text-left">
+                                <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-xs uppercase border-b border-slate-200 dark:border-slate-700">
+                                    <tr>
+                                        <th class="px-4 py-3 font-semibold">Karyawan</th>
+                                        <th class="px-4 py-3 font-semibold">Tanggal</th>
+                                        <th class="px-4 py-3 font-semibold text-right">Pokok</th>
+                                        <th class="px-4 py-3 font-semibold text-center">Tenor</th>
+                                        <th class="px-4 py-3 font-semibold text-center">Bunga</th>
+                                        <th class="px-4 py-3 font-semibold text-right">Total Bunga</th>
+                                        <th class="px-4 py-3 font-semibold text-right">Total Tagihan</th>
+                                        <th class="px-4 py-3 font-semibold text-right">Sudah Dibayar</th>
+                                        <th class="px-4 py-3 font-semibold text-right">Sisa</th>
+                                        <th class="px-4 py-3 font-semibold text-center">Status</th>
+                                        <th class="px-4 py-3 font-semibold text-center">Aksi</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="kasbonTableBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== 6. PENGATURAN BUNGA ==================== -->
+                <section id="page-bunga" class="page-section hidden space-y-5 sm:space-y-6">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-5 transition-colors duration-200">
+                            <div>
+                                <h3 class="font-bold text-slate-800 dark:text-white text-base">Pengaturan Bunga Flat / Bulan</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Ubah persentase bunga kasbon (mendukung angka desimal seperti 2.5 atau 7.5).</p>
+                            </div>
+
+                            <form id="formBunga" class="space-y-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1.5">Persentase Bunga per Bulan (%)</label>
+                                    <div class="flex items-center gap-2">
+                                        <input id="inputBungaPersen" type="number" step="0.1" min="0" max="100" required class="w-36 px-4 py-2.5 text-lg font-bold bg-white dark:bg-slate-800 text-slate-900 dark:text-white border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-emerald-500">
+                                        <span class="text-slate-600 dark:text-slate-300 font-bold text-lg">%</span>
+                                    </div>
+                                </div>
+
+                                <div>
+                                    <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">Pilihan Cepat:</p>
+                                    <div class="flex flex-wrap gap-2">
+                                        <button type="button" data-preset-bunga="2" class="cursor-pointer px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:border-emerald-300 dark:hover:border-emerald-700 hover:text-emerald-700 dark:hover:text-emerald-300 text-slate-700 dark:text-slate-200 text-xs font-bold transition">2%</button>
+                                        <button type="button" data-preset-bunga="3" class="cursor-pointer px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:border-emerald-300 dark:hover:border-emerald-700 hover:text-emerald-700 dark:hover:text-emerald-300 text-slate-700 dark:text-slate-200 text-xs font-bold transition">3%</button>
+                                        <button type="button" data-preset-bunga="5" class="cursor-pointer px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:border-emerald-300 dark:hover:border-emerald-700 hover:text-emerald-700 dark:hover:text-emerald-300 text-slate-700 dark:text-slate-200 text-xs font-bold transition">5%</button>
+                                        <button type="button" data-preset-bunga="7.5" class="cursor-pointer px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:border-emerald-300 dark:hover:border-emerald-700 hover:text-emerald-700 dark:hover:text-emerald-300 text-slate-700 dark:text-slate-200 text-xs font-bold transition">7.5%</button>
+                                        <button type="button" data-preset-bunga="10" class="cursor-pointer px-3.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 hover:border-emerald-300 dark:hover:border-emerald-700 hover:text-emerald-700 dark:hover:text-emerald-300 text-slate-700 dark:text-slate-200 text-xs font-bold transition">10%</button>
+                                    </div>
+                                </div>
+
+                                <label class="flex items-start gap-2.5 p-3.5 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60 cursor-pointer">
+                                    <input id="chkRecalcKasbon" type="checkbox" class="mt-0.5 rounded border-amber-300 text-emerald-600 focus:ring-emerald-500">
+                                    <span class="text-xs text-amber-900 dark:text-amber-200">
+                                        <strong>Hitung ulang (recalculate)</strong> semua kasbon aktif yang belum lunas dengan bunga baru.
+                                    </span>
+                                </label>
+
+                                <button type="submit" class="cursor-pointer w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold text-sm py-3 rounded-xl transition flex items-center justify-center gap-2 shadow-sm">
+                                    <i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan Bunga
+                                </button>
+                            </form>
+                        </div>
+
+                        <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-5 sm:p-6 space-y-5 transition-colors duration-200">
+                            <div>
+                                <h3 class="font-bold text-slate-800 dark:text-white text-base">Kalkulator Simulasi Cepat</h3>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Simulasikan cicilan kasbon berdasarkan bunga yang sedang diisi.</p>
+                            </div>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Pokok Pinjaman (Rp)</label>
+                                    <input id="simPokok" type="number" min="0" value="1000000" class="w-full px-3 py-2.5 text-sm font-semibold bg-white dark:bg-slate-800 text-slate-800 dark:text-white border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-teal-500">
+                                </div>
+                                <div>
+                                    <label class="block text-xs font-semibold text-slate-600 dark:text-slate-300 mb-1">Tenor (Bulan)</label>
+                                    <input id="simTenor" type="number" min="1" max="60" value="4" class="w-full px-3 py-2.5 text-sm font-semibold bg-white dark:bg-slate-800 text-slate-800 dark:text-white border border-slate-300 dark:border-slate-700 rounded-xl outline-none focus:ring-2 focus:ring-teal-500">
+                                </div>
+                            </div>
+                            <div class="space-y-2.5 bg-slate-50 dark:bg-slate-800/60 p-4 rounded-xl border border-slate-200 dark:border-slate-700 text-sm">
+                                <div class="flex justify-between">
+                                    <span class="text-slate-500 dark:text-slate-400">Bunga Flat / Bulan</span>
+                                    <strong id="simOutRate" class="text-slate-800 dark:text-white">5%</strong>
+                                </div>
+                                <div class="flex justify-between">
+                                    <span class="text-slate-500 dark:text-slate-400">Total Bunga</span>
+                                    <strong id="simOutBunga" class="text-emerald-600 dark:text-emerald-400">Rp 200.000</strong>
+                                </div>
+                                <div class="flex justify-between border-t border-slate-200 dark:border-slate-700 pt-2">
+                                    <span class="text-slate-600 dark:text-slate-300 font-medium">Total Tagihan</span>
+                                    <strong id="simOutTotal" class="text-slate-900 dark:text-white">Rp 1.200.000</strong>
+                                </div>
+                                <div class="flex justify-between bg-emerald-50 dark:bg-emerald-950/60 -mx-2 px-3 py-2 rounded-lg border border-emerald-200 dark:border-emerald-800/60">
+                                    <span class="text-emerald-800 dark:text-emerald-300 font-semibold">Cicilan / Bulan</span>
+                                    <strong id="simOutCicilan" class="text-emerald-700 dark:text-emerald-400">Rp 300.000</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- ==================== 7. LAPORAN & BACKUP ==================== -->
+                <section id="page-laporan" class="page-section hidden space-y-5 sm:space-y-6">
+                    <!-- Summary Card -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 transition-colors duration-200">
+                        <h3 class="font-bold text-slate-800 dark:text-white text-base mb-1">Ringkasan Laporan Keuangan</h3>
+                        <p class="text-xs text-slate-500 dark:text-slate-400 mb-4">Posisi keuangan koperasi saat ini secara real-time.</p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4 text-sm">
+                            <div class="p-4 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60">
+                                <span class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 uppercase">Total Saldo Terkumpul (Masuk)</span>
+                                <p id="lapSaldoTerkumpul" class="text-xl font-extrabold text-emerald-800 dark:text-emerald-300 mt-1">Rp 0</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                                <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Simpanan Pokok</span>
+                                <p id="lapPokok" class="text-xl font-bold text-slate-800 dark:text-white mt-1">Rp 0</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700">
+                                <span class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase">Simpanan Wajib</span>
+                                <p id="lapWajib" class="text-xl font-bold text-slate-800 dark:text-white mt-1">Rp 0</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-emerald-50/60 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50">
+                                <span class="text-[11px] font-semibold text-emerald-700 dark:text-emerald-400 uppercase">Bunga Diterima (Masuk)</span>
+                                <p id="lapBungaDiterima" class="text-xl font-bold text-emerald-700 dark:text-emerald-400 mt-1">Rp 0</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800/60">
+                                <span class="text-[11px] font-semibold text-amber-700 dark:text-amber-400 uppercase">Bunga Pending (Belum Dibayar)</span>
+                                <p id="lapBungaPending" class="text-xl font-bold text-amber-700 dark:text-amber-400 mt-1">Rp 0</p>
+                            </div>
+                            <div class="p-4 rounded-xl bg-rose-50 dark:bg-rose-950/30 border border-rose-200 dark:border-rose-800/60">
+                                <span class="text-[11px] font-semibold text-rose-700 dark:text-rose-400 uppercase">Total Kasbon Aktif (Sisa)</span>
+                                <p id="lapKasbonAktif" class="text-xl font-bold text-rose-700 dark:text-rose-400 mt-1">Rp 0</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Filter & Export Laporan PDF / Excel -->
+                    <div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-6 space-y-4 transition-colors duration-200">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="font-bold text-slate-800 dark:text-white text-base">Export Laporan PDF &amp; Excel</h3>
+                                <p id="lapFilterInfo" class="text-xs text-slate-500 dark:text-slate-400">Filter berdasarkan karyawan, kategori, dan rentang tanggal.</p>
+                            </div>
+                            <div class="flex flex-wrap gap-2">
+                                <button id="btnExportExcelLap" type="button" class="cursor-pointer flex-1 sm:flex-none justify-center bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+                                    <i class="fa-solid fa-file-excel text-sm"></i> Export Excel (.xlsx)
+                                </button>
+                                <button id="btnExportPdfLap" type="button" class="cursor-pointer flex-1 sm:flex-none justify-center bg-rose-600 hover:bg-rose-700 text-white text-xs font-semibold px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-sm">
+                                    <i class="fa-solid fa-file-pdf text-sm"></i> Export PDF (.pdf)
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Filter Controls -->
+                        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 bg-slate-50 dark:bg-slate-800/50 p-3.5 sm:p-4 rounded-xl border border-slate-200 dark:border-slate-700/80 items-end">
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Karyawan</label>
+                                <select id="filterLapEmp" class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <option value="">Semua Karyawan</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Kategori</label>
+                                <select id="filterLapKategori" class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-emerald-500">
+                                    <option value="">Semua Kategori</option>
+                                    <option value="Wajib">Simpanan Wajib</option>
+                                    <option value="Pokok">Simpanan Pokok</option>
+                                    <option value="Cicilan">Cicilan Kasbon</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Dari Tanggal</label>
+                                <input id="filterLapDari" type="date" class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <div>
+                                <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-300 uppercase mb-1">Sampai Tanggal</label>
+                                <input id="filterLapSampai" type="date" class="w-full px-3 py-2 text-sm border border-slate-300 dark:border-slate-700 rounded-xl bg-white dark:bg-slate-800 text-slate-800 dark:text-slate-100 outline-none focus:ring-2 focus:ring-emerald-500">
+                            </div>
+                            <button id="btnResetFilterLap" type="button" class="cursor-pointer w-full sm:col-span-2 lg:col-span-1 bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-600 text-xs font-semibold py-2.5 px-3 rounded-xl transition flex items-center justify-center gap-1.5">
+                                <i class="fa-solid fa-rotate-left"></i> Reset Filter
+                            </button>
+                        </div>
+
+                        <!-- Preview Table -->
+                        <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                            <table class="w-full min-w-[640px] text-sm text-left">
+                                <thead class="bg-slate-50 dark:bg-slate-800/80 text-slate-600 dark:text-slate-300 text-xs uppercase border-b border-slate-200 dark:border-slate-700">
+                                    <tr>
+                                        <th class="px-4 py-3 font-semibold text-center w-12">No</th>
+                                        <th class="px-4 py-3 font-semibold">Tanggal</th>
+                                        <th class="px-4 py-3 font-semibold">Karyawan</th>
+                                        <th class="px-4 py-3 font-semibold">Kategori</th>
+                                        <th class="px-4 py-3 font-semibold">Keterangan</th>
+                                        <th class="px-4 py-3 font-semibold text-right">Nominal</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="lapPreviewBody" class="divide-y divide-slate-100 dark:divide-slate-800"></tbody>
+                                <tfoot id="lapPreviewFoot" class="bg-slate-50 dark:bg-slate-800/60 font-bold text-slate-800 dark:text-slate-100 border-t-2 border-slate-200 dark:border-slate-700"></tfoot>
+                            </table>
+                        </div>
+                    </div>
+
+                    <!-- Actions Grid -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                        <button id="btnSendWa" type="button" class="cursor-pointer bg-emerald-600 hover:bg-emerald-700 text-white rounded-2xl p-4 sm:p-5 text-left shadow-sm transition flex items-start gap-4">
+                            <div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center shrink-0"><i class="fa-brands fa-whatsapp text-2xl"></i></div>
+                            <div>
+                                <h4 class="font-bold text-sm">Kirim Rekap via WhatsApp</h4>
+                                <p class="text-xs text-emerald-100 mt-1">Kirim ringkasan saldo, bunga masuk vs pending, dan simpanan tiap karyawan.</p>
+                            </div>
+                        </button>
+
+                        <button id="btnExportAllCsv" type="button" class="cursor-pointer bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 text-left shadow-sm transition flex items-start gap-4">
+                            <div class="w-11 h-11 rounded-xl bg-teal-50 dark:bg-teal-950/60 text-teal-600 dark:text-teal-400 flex items-center justify-center shrink-0"><i class="fa-solid fa-file-csv text-xl"></i></div>
+                            <div>
+                                <h4 class="font-bold text-sm text-slate-800 dark:text-white">Export Semua CSV</h4>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Unduh seluruh transaksi simpanan dan kasbon dalam format CSV.</p>
+                            </div>
+                        </button>
+
+                        <button id="btnBackupJson" type="button" class="cursor-pointer bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 text-left shadow-sm transition flex items-start gap-4">
+                            <div class="w-11 h-11 rounded-xl bg-indigo-50 dark:bg-indigo-950/60 text-indigo-600 dark:text-indigo-400 flex items-center justify-center shrink-0"><i class="fa-solid fa-download text-xl"></i></div>
+                            <div>
+                                <h4 class="font-bold text-sm text-slate-800 dark:text-white">Backup JSON</h4>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Simpan cadangan database lengkap ke file `.json`.</p>
+                            </div>
+                        </button>
+
+                        <label class="cursor-pointer bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 text-left shadow-sm transition flex items-start gap-4">
+                            <div class="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0"><i class="fa-solid fa-upload text-xl"></i></div>
+                            <div>
+                                <h4 class="font-bold text-sm text-slate-800 dark:text-white">Restore JSON</h4>
+                                <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Pulihkan data koperasi dari file backup `.json`.</p>
+                            </div>
+                            <input id="inputRestoreJson" type="file" accept=".json" class="hidden">
+                        </label>
+
+                        <button id="btnResetData" type="button" class="cursor-pointer bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-rose-950/40 border border-rose-200 dark:border-rose-900/60 rounded-2xl p-4 sm:p-5 text-left shadow-sm transition flex items-start gap-4">
+                            <div class="w-11 h-11 rounded-xl bg-rose-50 dark:bg-rose-950/60 text-rose-600 dark:text-rose-400 flex items-center justify-center shrink-0"><i class="fa-solid fa-rotate-left text-xl"></i></div>
+                            <div>
+                                <h4 class="font-bold text-sm text-rose-700 dark:text-rose-400">Reset Data Awal</h4>
+                                <p class="text-xs text-rose-500 dark:text-rose-400/80 mt-1">Kembalikan database ke 6 karyawan awal &amp; data contoh.</p>
+                            </div>
+                        </button>
+                    </div>
+                </section>
+
+            </main>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            'use strict';
+
+            var STORAGE_KEY = 'koperasi_purnama_net_v1';
+            var THEME_KEY = 'koperasi_purnama_net_theme';
+
+            var PAGE_META = {
+                dashboard: { title: 'Dashboard', subtitle: 'Ringkasan keuangan Koperasi Karyawan Purnama Net' },
+                pembayaran: { title: 'Pembayaran (Setor & Cicilan)', subtitle: 'Catat setoran Simpanan Pokok, Simpanan Wajib, dan cicilan Kasbon' },
+                karyawan: { title: 'Data Karyawan', subtitle: 'Kelola anggota, default simpanan, dan lihat total tabungan tiap karyawan' },
+                simpanan: { title: 'Simpanan Pokok & Wajib', subtitle: 'Catat, rekap, filter, dan export Excel/PDF transaksi simpanan' },
+                kasbon: { title: 'Kasbon & Bunga', subtitle: 'Kelola pinjaman, cicilan, bunga flat, filter, dan export Excel/PDF' },
+                bunga: { title: 'Pengaturan Bunga', subtitle: 'Ubah persentase bunga flat bulanan & simulasi cicilan' },
+                laporan: { title: 'Laporan & Backup', subtitle: 'Export PDF/Excel lengkap, WhatsApp, CSV, dan backup/restore JSON' }
+            };
+
+            // ==================== THEME (LIGHT / DARK) ====================
+            function applyTheme(theme) {
+                var isDark = theme === 'dark';
+                var htmlEl = document.documentElement;
+                if (isDark) htmlEl.classList.add('dark');
+                else htmlEl.classList.remove('dark');
+
+                // Header button
+                var iconH = document.getElementById('themeIconHeader');
+                var textH = document.getElementById('themeTextHeader');
+                if (iconH) {
+                    iconH.className = isDark
+                        ? 'fa-solid fa-sun text-amber-400 text-sm'
+                        : 'fa-solid fa-moon text-indigo-600 text-sm';
+                }
+                if (textH) textH.textContent = isDark ? 'Terang' : 'Gelap';
+
+                // Sidebar button
+                var iconS = document.getElementById('themeIconSidebar');
+                var textS = document.getElementById('themeTextSidebar');
+                var pillS = document.getElementById('themeSwitchPill');
+                var dotS = document.getElementById('themeSwitchDot');
+                if (iconS) {
+                    iconS.className = isDark
+                        ? 'fa-solid fa-sun text-amber-400'
+                        : 'fa-solid fa-moon text-indigo-300';
+                }
+                if (textS) textS.textContent = isDark ? 'Mode Terang' : 'Mode Gelap';
+                if (pillS) {
+                    pillS.className = isDark
+                        ? 'w-8 h-4 rounded-full bg-emerald-500 relative transition-colors duration-200 inline-flex items-center px-0.5'
+                        : 'w-8 h-4 rounded-full bg-slate-600 relative transition-colors duration-200 inline-flex items-center px-0.5';
+                }
+                if (dotS) {
+                    dotS.className = isDark
+                        ? 'w-3 h-3 rounded-full bg-white shadow transform transition-transform duration-200 translate-x-4'
+                        : 'w-3 h-3 rounded-full bg-white shadow transform transition-transform duration-200 translate-x-0';
+                }
+            }
+
+            function getSavedTheme() {
+                try {
+                    return localStorage.getItem(THEME_KEY) === 'dark' ? 'dark' : 'light';
+                } catch (e) {
+                    return 'light';
+                }
+            }
+
+            function toggleTheme() {
+                var next = document.documentElement.classList.contains('dark') ? 'light' : 'dark';
+                try { localStorage.setItem(THEME_KEY, next); } catch (e) {}
+                applyTheme(next);
+                toast(next === 'dark' ? 'Mode Gelap diaktifkan' : 'Mode Terang diaktifkan', 'info');
+            }
+
+            // ==================== HELPERS ====================
+            function todayISO() {
+                var d = new Date();
+                var m = String(d.getMonth() + 1).padStart(2, '0');
+                var day = String(d.getDate()).padStart(2, '0');
+                return d.getFullYear() + '-' + m + '-' + day;
+            }
+
+            function uid(prefix) {
+                return prefix + '_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7);
+            }
+
+            function formatRp(n) {
+                var num = Math.round(Number(n) || 0);
+                return 'Rp ' + num.toLocaleString('id-ID');
+            }
+
+            function formatDate(iso) {
+                if (!iso) return '-';
+                var parts = String(iso).split('-');
+                if (parts.length !== 3) return iso;
+                return parts[2] + '/' + parts[1] + '/' + parts[0];
+            }
+
+            function esc(str) {
+                return String(str == null ? '' : str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function toast(msg, type) {
+                var container = document.getElementById('toastContainer');
+                if (!container) return;
+                var color = 'bg-slate-800 dark:bg-slate-700 text-white';
+                var icon = 'fa-circle-info';
+                if (type === 'success') { color = 'bg-emerald-600 text-white'; icon = 'fa-circle-check'; }
+                else if (type === 'error') { color = 'bg-rose-600 text-white'; icon = 'fa-circle-exclamation'; }
+                else if (type === 'warning') { color = 'bg-amber-500 text-white'; icon = 'fa-triangle-exclamation'; }
+
+                var el = document.createElement('div');
+                el.className = color + ' pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-xs font-semibold flex items-center gap-2.5 transition-all duration-300';
+                el.innerHTML = '<i class="fa-solid ' + icon + ' text-sm shrink-0"></i><span>' + esc(msg) + '</span>';
+                container.appendChild(el);
+                setTimeout(function () {
+                    el.style.opacity = '0';
+                    el.style.transform = 'translateY(8px)';
+                    setTimeout(function () { el.remove(); }, 300);
+                }, 3200);
+            }
+
+            function getSeedData() {
+                return {
+                    settings: { bungaPersen: 5 },
+                    karyawan: [
+                        { id: 'emp_1', nama: 'Ferry Purnama', jabatan: 'Owner / Teknisi', wa: '081200000001', defPokok: 100000, defWajib: 50000 },
+                        { id: 'emp_2', nama: 'Ade Opet', jabatan: 'Teknisi', wa: '081200000002', defPokok: 100000, defWajib: 50000 },
+                        { id: 'emp_3', nama: 'Anwar Saepudin', jabatan: 'Admin / Teknisi', wa: '081200000003', defPokok: 100000, defWajib: 50000 },
+                        { id: 'emp_4', nama: 'Cahyo', jabatan: 'Teknisi', wa: '081200000004', defPokok: 100000, defWajib: 50000 },
+                        { id: 'emp_5', nama: 'Bayu', jabatan: 'Teknisi', wa: '081200000005', defPokok: 100000, defWajib: 50000 },
+                        { id: 'emp_6', nama: 'Nadar', jabatan: 'Teknisi', wa: '081200000006', defPokok: 100000, defWajib: 50000 }
+                    ],
+                    simpanan: [
+                        { id: 'smp_1', empId: 'emp_1', jenis: 'Pokok', tanggal: '2026-10-01', nominal: 100000, keterangan: 'Simpanan Pokok Awal' },
+                        { id: 'smp_2', empId: 'emp_2', jenis: 'Pokok', tanggal: '2026-10-01', nominal: 100000, keterangan: 'Simpanan Pokok Awal' },
+                        { id: 'smp_3', empId: 'emp_3', jenis: 'Pokok', tanggal: '2026-10-01', nominal: 100000, keterangan: 'Simpanan Pokok Awal' },
+                        { id: 'smp_4', empId: 'emp_4', jenis: 'Pokok', tanggal: '2026-10-01', nominal: 100000, keterangan: 'Simpanan Pokok Awal' },
+                        { id: 'smp_5', empId: 'emp_5', jenis: 'Pokok', tanggal: '2026-10-01', nominal: 100000, keterangan: 'Simpanan Pokok Awal' },
+                        { id: 'smp_6', empId: 'emp_6', jenis: 'Pokok', tanggal: '2026-10-01', nominal: 100000, keterangan: 'Simpanan Pokok Awal' },
+                        { id: 'smp_7', empId: 'emp_1', jenis: 'Wajib', tanggal: '2026-11-01', nominal: 50000, keterangan: 'Wajib November 2026' },
+                        { id: 'smp_8', empId: 'emp_2', jenis: 'Wajib', tanggal: '2026-11-01', nominal: 50000, keterangan: 'Wajib November 2026' },
+                        { id: 'smp_9', empId: 'emp_3', jenis: 'Wajib', tanggal: '2026-11-01', nominal: 50000, keterangan: 'Wajib November 2026' },
+                        { id: 'smp_10', empId: 'emp_4', jenis: 'Wajib', tanggal: '2026-11-01', nominal: 50000, keterangan: 'Wajib November 2026' },
+                        { id: 'smp_11', empId: 'emp_5', jenis: 'Wajib', tanggal: '2026-11-01', nominal: 50000, keterangan: 'Wajib November 2026' },
+                        { id: 'smp_12', empId: 'emp_6', jenis: 'Wajib', tanggal: '2026-11-01', nominal: 50000, keterangan: 'Wajib November 2026' },
+                        { id: 'smp_13', empId: 'emp_1', jenis: 'Wajib', tanggal: '2026-12-01', nominal: 50000, keterangan: 'Wajib Desember 2026' },
+                        { id: 'smp_14', empId: 'emp_2', jenis: 'Wajib', tanggal: '2026-12-01', nominal: 50000, keterangan: 'Wajib Desember 2026' },
+                        { id: 'smp_15', empId: 'emp_3', jenis: 'Wajib', tanggal: '2026-12-01', nominal: 50000, keterangan: 'Wajib Desember 2026' }
+                    ],
+                    kasbon: [
+                        { id: 'ksb_1', empId: 'emp_2', tanggal: '2026-11-10', pokok: 300000, tenor: 3, bungaPersen: 5, sudahDibayar: 115000, status: 'Aktif', keterangan: 'Service motor operasional' },
+                        { id: 'ksb_2', empId: 'emp_5', tanggal: '2026-10-15', pokok: 200000, tenor: 2, bungaPersen: 5, sudahDibayar: 220000, status: 'Lunas', keterangan: 'Keperluan keluarga' }
+                    ],
+                    riwayatPembayaran: [
+                        { id: 'pay_1', empId: 'emp_1', jenis: 'Wajib', tanggal: '2026-12-01', nominal: 50000, catatan: 'Wajib Desember 2026' },
+                        { id: 'pay_2', empId: 'emp_2', jenis: 'Wajib', tanggal: '2026-12-01', nominal: 50000, catatan: 'Wajib Desember 2026' },
+                        { id: 'pay_3', empId: 'emp_3', jenis: 'Wajib', tanggal: '2026-12-01', nominal: 50000, catatan: 'Wajib Desember 2026' },
+                        { id: 'pay_4', empId: 'emp_2', jenis: 'Cicilan Kasbon', tanggal: '2026-11-25', nominal: 115000, catatan: 'Cicilan ke-1 (Service motor operasional)' },
+                        { id: 'pay_5', empId: 'emp_5', jenis: 'Cicilan Kasbon', tanggal: '2026-11-15', nominal: 220000, catatan: 'Pelunasan kasbon (Keperluan keluarga)' }
+                    ]
+                };
+            }
+
+            function loadDB() {
+                try {
+                    var raw = localStorage.getItem(STORAGE_KEY);
+                    if (!raw) {
+                        var seed = getSeedData();
+                        localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
+                        return seed;
+                    }
+                    var parsed = JSON.parse(raw);
+                    if (!parsed || typeof parsed !== 'object') throw new Error('Invalid DB');
+                    if (!parsed.settings) parsed.settings = { bungaPersen: 5 };
+                    if (!Array.isArray(parsed.karyawan)) parsed.karyawan = [];
+                    if (!Array.isArray(parsed.simpanan)) parsed.simpanan = [];
+                    if (!Array.isArray(parsed.kasbon)) parsed.kasbon = [];
+                    if (!Array.isArray(parsed.riwayatPembayaran)) parsed.riwayatPembayaran = [];
+                    return parsed;
+                } catch (err) {
+                    var fallback = getSeedData();
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(fallback));
+                    return fallback;
+                }
+            }
+
+            var db = loadDB();
+
+            function saveDB() {
+                try {
+                    localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+                } catch (err) {
+                    toast('Gagal menyimpan ke localStorage.', 'error');
+                }
+            }
+
+            function getEmp(id) {
+                return db.karyawan.find(function (e) { return e.id === id; }) || null;
+            }
+
+            function getEmpName(id) {
+                var e = getEmp(id);
+                return e ? e.nama : '(Terhapus)';
+            }
+
+            function calcKasbon(k) {
+                var pokok = Math.max(0, Number(k.pokok) || 0);
+                var tenor = Math.max(1, Number(k.tenor) || 1);
+                var bungaPersen = Number(k.bungaPersen);
+                if (isNaN(bungaPersen)) bungaPersen = Number(db.settings.bungaPersen) || 0;
+
+                var totalBunga = pokok * (bungaPersen / 100) * tenor;
+                var totalTagihan = pokok + totalBunga;
+                var cicilanPerBulan = totalTagihan / tenor;
+
+                var sudahDibayar = Math.max(0, Number(k.sudahDibayar) || 0);
+                if (k.status === 'Lunas') sudahDibayar = totalTagihan;
+                else if (sudahDibayar > totalTagihan) sudahDibayar = totalTagihan;
+
+                var sisaTagihan = Math.max(0, totalTagihan - sudahDibayar);
+                var status = (k.status === 'Lunas' || sisaTagihan <= 1) ? 'Lunas' : 'Aktif';
+
+                var bungaDiterima = 0;
+                if (status === 'Lunas') bungaDiterima = totalBunga;
+                else if (totalTagihan > 0) bungaDiterima = (sudahDibayar / totalTagihan) * totalBunga;
+                var bungaPending = Math.max(0, totalBunga - bungaDiterima);
+
+                return {
+                    pokok: pokok, tenor: tenor, bungaPersen: bungaPersen,
+                    totalBunga: totalBunga, totalTagihan: totalTagihan,
+                    cicilanPerBulan: cicilanPerBulan, sudahDibayar: sudahDibayar,
+                    sisaTagihan: sisaTagihan, status: status,
+                    bungaDiterima: bungaDiterima, bungaPending: bungaPending
+                };
+            }
+
+            function getGlobalStats() {
+                var totalPokok = 0, totalWajib = 0;
+                db.simpanan.forEach(function (s) {
+                    var n = Number(s.nominal) || 0;
+                    if (s.jenis === 'Pokok') totalPokok += n;
+                    else totalWajib += n;
+                });
+
+                var totalBungaDiterima = 0, totalBungaPending = 0, totalKasbonAktifSisa = 0, kasbonAktifCount = 0;
+                db.kasbon.forEach(function (k) {
+                    var c = calcKasbon(k);
+                    totalBungaDiterima += c.bungaDiterima;
+                    totalBungaPending += c.bungaPending;
+                    if (c.status === 'Aktif') {
+                        totalKasbonAktifSisa += c.sisaTagihan;
+                        kasbonAktifCount += 1;
+                    }
+                });
+
+                var totalSimpanan = totalPokok + totalWajib;
+                var totalSaldoTerkumpul = totalSimpanan + totalBungaDiterima;
+                return {
+                    totalPokok: totalPokok, totalWajib: totalWajib, totalSimpanan: totalSimpanan,
+                    totalBungaDiterima: totalBungaDiterima, totalBungaPending: totalBungaPending,
+                    totalSaldoTerkumpul: totalSaldoTerkumpul, totalKasbonAktifSisa: totalKasbonAktifSisa,
+                    kasbonAktifCount: kasbonAktifCount, sisaKasBersih: totalSaldoTerkumpul - totalKasbonAktifSisa
+                };
+            }
+
+            function getEmpSimpananMap() {
+                var map = {};
+                db.karyawan.forEach(function (e) {
+                    map[e.id] = { pokok: 0, wajib: 0, total: 0, count: 0, kasbonAktif: 0, sisaTagihan: 0 };
+                });
+                db.simpanan.forEach(function (s) {
+                    if (!map[s.empId]) return;
+                    var n = Number(s.nominal) || 0;
+                    if (s.jenis === 'Pokok') map[s.empId].pokok += n;
+                    else map[s.empId].wajib += n;
+                    map[s.empId].total += n;
+                    map[s.empId].count += 1;
+                });
+                db.kasbon.forEach(function (k) {
+                    if (!map[k.empId]) return;
+                    var c = calcKasbon(k);
+                    if (c.status === 'Aktif') {
+                        map[k.empId].kasbonAktif += 1;
+                        map[k.empId].sisaTagihan += c.sisaTagihan;
+                    }
+                });
+                return map;
+            }
+
+            // ==================== NAVIGATION ====================
+            function openMobileSidebar() {
+                document.getElementById('sidebar').classList.remove('-translate-x-full');
+                document.getElementById('mobileBackdrop').classList.remove('hidden');
+            }
+            function closeMobileSidebar() {
+                document.getElementById('sidebar').classList.add('-translate-x-full');
+                document.getElementById('mobileBackdrop').classList.add('hidden');
+            }
+            function navigateTo(pageKey) {
+                var meta = PAGE_META[pageKey] || PAGE_META.dashboard;
+                document.querySelectorAll('.page-section').forEach(function (sec) { sec.classList.add('hidden'); });
+                var target = document.getElementById('page-' + pageKey);
+                if (target) target.classList.remove('hidden');
+                document.querySelectorAll('.nav-btn').forEach(function (btn) {
+                    if (btn.getAttribute('data-nav') === pageKey) btn.classList.add('active');
+                    else btn.classList.remove('active');
+                });
+                document.getElementById('headerTitle').textContent = meta.title;
+                document.getElementById('headerSubtitle').textContent = meta.subtitle;
+                closeMobileSidebar();
+            }
+
+            // ==================== RENDER FUNCTIONS ====================
+            function updateBungaLabels() {
+                var r = (Number(db.settings.bungaPersen) || 0) + '%';
+                document.getElementById('sidebarBungaBadge').textContent = r;
+                document.getElementById('sidebarBungaFooter').textContent = r;
+                document.getElementById('headerBungaLabel').textContent = r;
+                document.getElementById('ksbFormBungaText').textContent = r;
+                document.getElementById('ksbPrevRate').textContent = r;
+            }
+
+            function updateSelects() {
+                var ids = ['simpEmp', 'ksbEmp', 'filterSimpEmp', 'filterKsbEmp', 'paySimpEmp', 'filterPayEmp', 'filterLapEmp'];
+                ids.forEach(function (id) {
+                    var sel = document.getElementById(id);
+                    if (!sel) return;
+                    var prev = sel.value;
+                    var isFilter = (id === 'filterSimpEmp' || id === 'filterKsbEmp' || id === 'filterPayEmp' || id === 'filterLapEmp');
+                    var html = isFilter ? '<option value="">Semua Karyawan</option>' : '';
+                    db.karyawan.forEach(function (e) {
+                        html += '<option value="' + esc(e.id) + '">' + esc(e.nama) + '</option>';
+                    });
+                    sel.innerHTML = html;
+                    if (prev && sel.querySelector('option[value="' + prev + '"]')) sel.value = prev;
+                });
+                fillDefaultSimpananNominal();
+                fillDefaultPaySimpananNominal();
+            }
+
+            function fillDefaultPaySimpananNominal() {
+                var empSel = document.getElementById('paySimpEmp');
+                var jenisSel = document.getElementById('paySimpJenis');
+                var nomEl = document.getElementById('paySimpNominal');
+                if (!empSel || !jenisSel || !nomEl) return;
+                var emp = getEmp(empSel.value);
+                if (!emp) return;
+                nomEl.value = jenisSel.value === 'Pokok' ? emp.defPokok : emp.defWajib;
+            }
+
+            function renderPembayaran() {
+                var sel = document.getElementById('payKsbSelect');
+                var prev = sel.value;
+                var activeList = db.kasbon.filter(function (k) { return calcKasbon(k).status === 'Aktif'; });
+                if (!activeList.length) {
+                    sel.innerHTML = '<option value="">Tidak ada kasbon aktif</option>';
+                    sel.disabled = true;
+                    document.getElementById('btnSubmitPayKsb').disabled = true;
+                    document.getElementById('btnPayFillCicilan').disabled = true;
+                    document.getElementById('btnPayFillLunas').disabled = true;
+                } else {
+                    sel.disabled = false;
+                    document.getElementById('btnSubmitPayKsb').disabled = false;
+                    document.getElementById('btnPayFillCicilan').disabled = false;
+                    document.getElementById('btnPayFillLunas').disabled = false;
+                    var opts = '';
+                    activeList.forEach(function (k) {
+                        var c = calcKasbon(k);
+                        opts += '<option value="' + esc(k.id) + '">' + esc(getEmpName(k.empId)) + ' — Sisa ' + formatRp(c.sisaTagihan) + ' (Cicilan ' + formatRp(c.cicilanPerBulan) + '/bln)</option>';
+                    });
+                    sel.innerHTML = opts;
+                    if (prev && sel.querySelector('option[value="' + prev + '"]')) sel.value = prev;
+                }
+                updatePayKasbonSummary();
+
+                var fEmp = document.getElementById('filterPayEmp').value;
+                var fJenis = document.getElementById('filterPayJenis').value;
+                var list = db.riwayatPembayaran.filter(function (p) {
+                    if (fEmp && p.empId !== fEmp) return false;
+                    if (fJenis && p.jenis !== fJenis) return false;
+                    return true;
+                }).slice().sort(function (a, b) { return b.tanggal.localeCompare(a.tanggal); });
+
+                var total = 0, html = '';
+                list.forEach(function (p) {
+                    total += Number(p.nominal) || 0;
+                    var badge = '';
+                    if (p.jenis === 'Pokok') badge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">Simpanan Pokok</span>';
+                    else if (p.jenis === 'Wajib') badge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Simpanan Wajib</span>';
+                    else badge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">Cicilan Kasbon</span>';
+
+                    html += '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">' +
+                        '<td class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">' + formatDate(p.tanggal) + '</td>' +
+                        '<td class="px-4 py-3 font-medium text-slate-800 dark:text-slate-100 whitespace-nowrap">' + esc(getEmpName(p.empId)) + '</td>' +
+                        '<td class="px-4 py-3 whitespace-nowrap">' + badge + '</td>' +
+                        '<td class="px-4 py-3 text-slate-600 dark:text-slate-300">' + esc(p.catatan || '-') + '</td>' +
+                        '<td class="px-4 py-3 text-right font-bold whitespace-nowrap text-slate-800 dark:text-white">' + formatRp(p.nominal) + '</td>' +
+                    '</tr>';
+                });
+                document.getElementById('riwayatPembayaranBody').innerHTML = html || '<tr><td colspan="5" class="text-center py-6 text-slate-400 dark:text-slate-500">Belum ada riwayat pembayaran sesuai filter.</td></tr>';
+                document.getElementById('riwayatPayInfo').textContent = 'Menampilkan ' + list.length + ' pembayaran • Total: ' + formatRp(total);
+            }
+
+            function updatePayKasbonSummary() {
+                var id = document.getElementById('payKsbSelect').value;
+                var k = db.kasbon.find(function (x) { return x.id === id; });
+                if (!k) {
+                    document.getElementById('pkSumPokok').textContent = 'Rp 0';
+                    document.getElementById('pkSumBunga').textContent = 'Rp 0';
+                    document.getElementById('pkSumTotal').textContent = 'Rp 0';
+                    document.getElementById('pkSumDibayar').textContent = 'Rp 0';
+                    document.getElementById('pkSumSisa').textContent = 'Rp 0';
+                    return;
+                }
+                var c = calcKasbon(k);
+                document.getElementById('pkSumPokok').textContent = formatRp(c.pokok);
+                document.getElementById('pkSumBunga').textContent = formatRp(c.totalBunga);
+                document.getElementById('pkSumTotal').textContent = formatRp(c.totalTagihan);
+                document.getElementById('pkSumDibayar').textContent = formatRp(c.sudahDibayar);
+                document.getElementById('pkSumSisa').textContent = formatRp(c.sisaTagihan);
+            }
+
+            function fillDefaultSimpananNominal() {
+                if (document.getElementById('simpEditId').value) return;
+                var emp = getEmp(document.getElementById('simpEmp').value);
+                if (!emp) return;
+                document.getElementById('simpNominal').value = document.getElementById('simpJenis').value === 'Pokok' ? emp.defPokok : emp.defWajib;
+            }
+
+            function renderDashboard() {
+                var st = getGlobalStats();
+                document.getElementById('dashSaldoTerkumpul').textContent = formatRp(st.totalSaldoTerkumpul);
+                document.getElementById('dashPillPokok').textContent = formatRp(st.totalPokok);
+                document.getElementById('dashPillWajib').textContent = formatRp(st.totalWajib);
+                document.getElementById('dashPillBungaMasuk').textContent = formatRp(st.totalBungaDiterima);
+
+                document.getElementById('dashTotalSimpanan').textContent = formatRp(st.totalSimpanan);
+                document.getElementById('dashBungaDiterima').textContent = formatRp(st.totalBungaDiterima);
+                document.getElementById('dashBungaPending').textContent = formatRp(st.totalBungaPending);
+                document.getElementById('dashKasbonAktif').textContent = formatRp(st.totalKasbonAktifSisa);
+                document.getElementById('dashKasbonCount').textContent = st.kasbonAktifCount + ' pinjaman aktif';
+                document.getElementById('dashSisaKas').textContent = formatRp(st.sisaKasBersih);
+                document.getElementById('dashEmpCount').textContent = db.karyawan.length + ' Karyawan';
+
+                var map = getEmpSimpananMap();
+                var bodyHtml = '', sumP = 0, sumW = 0, sumT = 0, sumAct = 0, sumSisa = 0;
+                db.karyawan.forEach(function (e) {
+                    var m = map[e.id] || { pokok: 0, wajib: 0, total: 0, kasbonAktif: 0, sisaTagihan: 0 };
+                    sumP += m.pokok; sumW += m.wajib; sumT += m.total; sumAct += m.kasbonAktif; sumSisa += m.sisaTagihan;
+                    bodyHtml += '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">' +
+                        '<td class="px-4 py-3 font-semibold text-slate-800 dark:text-slate-100 whitespace-nowrap">' + esc(e.nama) + '<span class="block text-[11px] text-slate-400 dark:text-slate-500 font-normal">' + esc(e.jabatan || '-') + '</span></td>' +
+                        '<td class="px-4 py-3 text-right whitespace-nowrap text-indigo-600 dark:text-indigo-400 font-medium">' + formatRp(m.pokok) + '</td>' +
+                        '<td class="px-4 py-3 text-right whitespace-nowrap text-emerald-600 dark:text-emerald-400 font-medium">' + formatRp(m.wajib) + '</td>' +
+                        '<td class="px-4 py-3 text-right whitespace-nowrap font-bold text-slate-800 dark:text-white">' + formatRp(m.total) + '</td>' +
+                        '<td class="px-4 py-3 text-center whitespace-nowrap">' + (m.kasbonAktif > 0 ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">' + m.kasbonAktif + ' aktif</span>' : '<span class="text-xs text-slate-400 dark:text-slate-500">-</span>') + '</td>' +
+                        '<td class="px-4 py-3 text-right whitespace-nowrap font-semibold ' + (m.sisaTagihan > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400 dark:text-slate-500') + '">' + formatRp(m.sisaTagihan) + '</td>' +
+                    '</tr>';
+                });
+                document.getElementById('dashSummaryBody').innerHTML = bodyHtml || '<tr><td colspan="6" class="text-center py-6 text-slate-400 dark:text-slate-500">Belum ada data karyawan.</td></tr>';
+                document.getElementById('dashSummaryFoot').innerHTML = '<tr><td class="px-4 py-3">TOTAL KESELURUHAN</td><td class="px-4 py-3 text-right text-indigo-700 dark:text-indigo-400">' + formatRp(sumP) + '</td><td class="px-4 py-3 text-right text-emerald-700 dark:text-emerald-400">' + formatRp(sumW) + '</td><td class="px-4 py-3 text-right text-slate-900 dark:text-white">' + formatRp(sumT) + '</td><td class="px-4 py-3 text-center">' + sumAct + '</td><td class="px-4 py-3 text-right text-rose-700 dark:text-rose-400">' + formatRp(sumSisa) + '</td></tr>';
+            }
+
+            function renderKaryawan() {
+                var map = getEmpSimpananMap(), html = '';
+                db.karyawan.forEach(function (e) {
+                    var m = map[e.id] || { pokok: 0, wajib: 0, total: 0 };
+                    html += '<div class="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 shadow-sm p-4 sm:p-5 flex flex-col justify-between gap-4 transition-colors duration-200">' +
+                        '<div><div class="flex items-start justify-between gap-2"><div class="min-w-0"><h4 class="font-bold text-slate-800 dark:text-white text-base truncate">' + esc(e.nama) + '</h4><p class="text-xs text-slate-500 dark:text-slate-400 truncate">' + esc(e.jabatan || 'Karyawan') + '</p></div><span class="px-2.5 py-1 rounded-full bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold border border-emerald-200 dark:border-emerald-800 shrink-0">Aktif</span></div>' +
+                        '<p class="text-xs text-slate-500 dark:text-slate-400 mt-2"><i class="fa-brands fa-whatsapp text-emerald-600 dark:text-emerald-400 mr-1"></i>' + esc(e.wa || '-') + '</p>' +
+                        '<div class="grid grid-cols-2 gap-2 mt-3 text-[11px] bg-slate-50 dark:bg-slate-800/60 p-2.5 rounded-xl border border-slate-100 dark:border-slate-700/70"><div><span class="text-slate-400 dark:text-slate-500 block">Def. Pokok</span><strong class="text-slate-700 dark:text-slate-200">' + formatRp(e.defPokok) + '</strong></div><div><span class="text-slate-400 dark:text-slate-500 block">Def. Wajib</span><strong class="text-slate-700 dark:text-slate-200">' + formatRp(e.defWajib) + '</strong></div></div>' +
+                        '<div class="mt-3 pt-3 border-t border-slate-100 dark:border-slate-800 space-y-1.5 text-xs"><div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">Total Simpanan Pokok</span><strong class="text-indigo-600 dark:text-indigo-400">' + formatRp(m.pokok) + '</strong></div><div class="flex justify-between"><span class="text-slate-500 dark:text-slate-400">Total Simpanan Wajib</span><strong class="text-emerald-600 dark:text-emerald-400">' + formatRp(m.wajib) + '</strong></div><div class="flex justify-between text-sm pt-1 border-t border-dashed border-slate-200 dark:border-slate-700"><span class="font-semibold text-slate-700 dark:text-slate-200">Total Gabungan</span><strong class="text-slate-900 dark:text-white">' + formatRp(m.total) + '</strong></div></div></div>' +
+                        '<div class="flex gap-2"><button type="button" data-edit-emp="' + esc(e.id) + '" class="cursor-pointer flex-1 py-2 text-xs font-semibold rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 transition"><i class="fa-solid fa-pen-to-square mr-1"></i> Edit</button><button type="button" data-del-emp="' + esc(e.id) + '" class="cursor-pointer px-3.5 py-2 text-xs font-semibold rounded-xl bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/50 dark:hover:bg-rose-900/50 text-rose-600 dark:text-rose-400 border border-rose-200 dark:border-rose-800/60 transition"><i class="fa-solid fa-trash-can"></i></button></div></div>';
+                });
+                document.getElementById('karyawanGrid').innerHTML = html || '<div class="col-span-full text-center py-10 text-slate-400 dark:text-slate-500">Belum ada karyawan terdaftar.</div>';
+            }
+
+            function renderRekapSimpanan() {
+                var map = getEmpSimpananMap(), bodyHtml = '', sumP = 0, sumW = 0, sumT = 0, sumC = 0;
+                db.karyawan.forEach(function (e) {
+                    var m = map[e.id] || { pokok: 0, wajib: 0, total: 0, count: 0 };
+                    sumP += m.pokok; sumW += m.wajib; sumT += m.total; sumC += m.count;
+                    bodyHtml += '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"><td class="px-4 py-3 font-medium text-slate-800 dark:text-slate-100 whitespace-nowrap">' + esc(e.nama) + '</td><td class="px-4 py-3 text-right whitespace-nowrap text-indigo-600 dark:text-indigo-400 font-medium">' + formatRp(m.pokok) + '</td><td class="px-4 py-3 text-right whitespace-nowrap text-emerald-600 dark:text-emerald-400 font-medium">' + formatRp(m.wajib) + '</td><td class="px-4 py-3 text-right whitespace-nowrap font-bold text-slate-800 dark:text-white">' + formatRp(m.total) + '</td><td class="px-4 py-3 text-center whitespace-nowrap text-slate-600 dark:text-slate-300">' + m.count + 'x</td></tr>';
+                });
+                document.getElementById('rekapSimpananBody').innerHTML = bodyHtml;
+                document.getElementById('rekapSimpananFoot').innerHTML = '<tr><td class="px-4 py-3">TOTAL KESELURUHAN</td><td class="px-4 py-3 text-right text-indigo-700 dark:text-indigo-400">' + formatRp(sumP) + '</td><td class="px-4 py-3 text-right text-emerald-700 dark:text-emerald-400">' + formatRp(sumW) + '</td><td class="px-4 py-3 text-right text-slate-900 dark:text-white">' + formatRp(sumT) + '</td><td class="px-4 py-3 text-center">' + sumC + 'x</td></tr>';
+            }
+
+            function getFilteredSimpanan() {
+                var fEmp = document.getElementById('filterSimpEmp').value;
+                var fJenis = document.getElementById('filterSimpJenis').value;
+                var fDari = document.getElementById('filterSimpDari').value;
+                var fSampai = document.getElementById('filterSimpSampai').value;
+                return db.simpanan.filter(function (s) {
+                    if (fEmp && s.empId !== fEmp) return false;
+                    if (fJenis && s.jenis !== fJenis) return false;
+                    if (fDari && s.tanggal < fDari) return false;
+                    if (fSampai && s.tanggal > fSampai) return false;
+                    return true;
+                }).slice().sort(function (a, b) { return b.tanggal.localeCompare(a.tanggal); });
+            }
+
+            function renderRiwayatSimpanan() {
+                var list = getFilteredSimpanan(), total = 0, html = '';
+                list.forEach(function (s) {
+                    total += Number(s.nominal) || 0;
+                    var badge = s.jenis === 'Pokok'
+                        ? '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">Pokok</span>'
+                        : '<span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Wajib</span>';
+                    html += '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"><td class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">' + formatDate(s.tanggal) + '</td><td class="px-4 py-3 font-medium text-slate-800 dark:text-slate-100 whitespace-nowrap">' + esc(getEmpName(s.empId)) + '</td><td class="px-4 py-3 whitespace-nowrap">' + badge + '</td><td class="px-4 py-3 text-slate-600 dark:text-slate-300">' + esc(s.keterangan || '-') + '</td><td class="px-4 py-3 text-right font-bold whitespace-nowrap ' + (s.jenis === 'Pokok' ? 'text-indigo-600 dark:text-indigo-400' : 'text-emerald-600 dark:text-emerald-400') + '">' + formatRp(s.nominal) + '</td><td class="px-4 py-3 text-center whitespace-nowrap"><button type="button" data-edit-simp="' + esc(s.id) + '" class="cursor-pointer p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button><button type="button" data-del-simp="' + esc(s.id) + '" class="cursor-pointer p-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg transition" title="Hapus"><i class="fa-solid fa-trash-can"></i></button></td></tr>';
+                });
+                document.getElementById('riwayatSimpananBody').innerHTML = html || '<tr><td colspan="6" class="text-center py-6 text-slate-400 dark:text-slate-500">Tidak ada transaksi simpanan sesuai filter.</td></tr>';
+                document.getElementById('simpFilterInfo').textContent = 'Menampilkan ' + list.length + ' transaksi • Total: ' + formatRp(total);
+            }
+
+            function getFilteredKasbon() {
+                var fEmp = document.getElementById('filterKsbEmp').value;
+                var fStatus = document.getElementById('filterKsbStatus').value;
+                var fDari = document.getElementById('filterKsbDari').value;
+                var fSampai = document.getElementById('filterKsbSampai').value;
+                return db.kasbon.filter(function (k) {
+                    var c = calcKasbon(k);
+                    if (fEmp && k.empId !== fEmp) return false;
+                    if (fStatus && c.status !== fStatus) return false;
+                    if (fDari && k.tanggal < fDari) return false;
+                    if (fSampai && k.tanggal > fSampai) return false;
+                    return true;
+                }).slice().sort(function (a, b) { return b.tanggal.localeCompare(a.tanggal); });
+            }
+
+            function renderKasbon() {
+                var list = getFilteredKasbon(), totalSisa = 0, html = '';
+                list.forEach(function (k) {
+                    var c = calcKasbon(k);
+                    totalSisa += c.sisaTagihan;
+                    var badge = c.status === 'Lunas'
+                        ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-100 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800/60">Lunas</span>'
+                        : '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800/60">Aktif</span>';
+                    var actBtns = '';
+                    if (c.status === 'Aktif') {
+                        actBtns += '<button type="button" data-cicil-ksb="' + esc(k.id) + '" class="cursor-pointer px-2 py-1 text-[11px] font-semibold bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-950/60 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 rounded-lg transition">Bayar Cicilan</button>';
+                        actBtns += '<button type="button" data-lunas-ksb="' + esc(k.id) + '" class="cursor-pointer px-2 py-1 text-[11px] font-semibold bg-emerald-50 hover:bg-emerald-100 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 rounded-lg transition">Lunas</button>';
+                    }
+                    html += '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors"><td class="px-4 py-3 font-medium text-slate-800 dark:text-slate-100 whitespace-nowrap">' + esc(getEmpName(k.empId)) + '<span class="block text-[11px] text-slate-400 dark:text-slate-500 font-normal">' + esc(k.keterangan || '-') + '</span></td><td class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">' + formatDate(k.tanggal) + '</td><td class="px-4 py-3 text-right whitespace-nowrap text-slate-700 dark:text-slate-200">' + formatRp(c.pokok) + '</td><td class="px-4 py-3 text-center whitespace-nowrap text-xs text-slate-600 dark:text-slate-300">' + c.tenor + ' bln</td><td class="px-4 py-3 text-center whitespace-nowrap text-xs font-semibold text-amber-700 dark:text-amber-400">' + c.bungaPersen + '%</td><td class="px-4 py-3 text-right whitespace-nowrap text-xs text-slate-700 dark:text-slate-300">' + formatRp(c.totalBunga) + '</td><td class="px-4 py-3 text-right whitespace-nowrap font-bold text-slate-800 dark:text-white">' + formatRp(c.totalTagihan) + '</td><td class="px-4 py-3 text-right whitespace-nowrap text-emerald-600 dark:text-emerald-400 font-medium">' + formatRp(c.sudahDibayar) + '</td><td class="px-4 py-3 text-right whitespace-nowrap font-bold ' + (c.sisaTagihan > 0 ? 'text-rose-600 dark:text-rose-400' : 'text-slate-400 dark:text-slate-500') + '">' + formatRp(c.sisaTagihan) + '</td><td class="px-4 py-3 text-center whitespace-nowrap">' + badge + '</td><td class="px-4 py-3 text-center whitespace-nowrap"><div class="inline-flex items-center gap-1">' + actBtns + '<button type="button" data-edit-ksb="' + esc(k.id) + '" class="cursor-pointer p-1.5 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg transition" title="Edit"><i class="fa-solid fa-pen-to-square"></i></button><button type="button" data-del-ksb="' + esc(k.id) + '" class="cursor-pointer p-1.5 text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-lg transition" title="Hapus"><i class="fa-solid fa-trash-can"></i></button></div></td></tr>';
+                });
+                document.getElementById('kasbonTableBody').innerHTML = html || '<tr><td colspan="11" class="text-center py-6 text-slate-400 dark:text-slate-500">Tidak ada data kasbon sesuai filter.</td></tr>';
+                document.getElementById('ksbFilterInfo').textContent = 'Menampilkan ' + list.length + ' kasbon • Total Sisa Tagihan: ' + formatRp(totalSisa);
+            }
+
+            // ==================== LAPORAN TERPADU FILTER & EXPORT ====================
+            function getFilteredLaporanData() {
+                var fEmp = document.getElementById('filterLapEmp').value;
+                var fKat = document.getElementById('filterLapKategori').value;
+                var fDari = document.getElementById('filterLapDari').value;
+                var fSampai = document.getElementById('filterLapSampai').value;
+
+                var combined = [];
+                db.simpanan.forEach(function (s) {
+                    combined.push({
+                        tanggal: s.tanggal,
+                        empId: s.empId,
+                        kategori: s.jenis,
+                        labelKategori: s.jenis === 'Pokok' ? 'Simpanan Pokok' : 'Simpanan Wajib',
+                        keterangan: s.keterangan || '-',
+                        nominal: Number(s.nominal) || 0
+                    });
+                });
+                db.riwayatPembayaran.forEach(function (p) {
+                    if (p.jenis === 'Cicilan Kasbon') {
+                        combined.push({
+                            tanggal: p.tanggal,
+                            empId: p.empId,
+                            kategori: 'Cicilan',
+                            labelKategori: 'Cicilan Kasbon',
+                            keterangan: p.catatan || '-',
+                            nominal: Number(p.nominal) || 0
+                        });
+                    }
+                });
+
+                return combined.filter(function (row) {
+                    if (fEmp && row.empId !== fEmp) return false;
+                    if (fKat && row.kategori !== fKat) return false;
+                    if (fDari && row.tanggal < fDari) return false;
+                    if (fSampai && row.tanggal > fSampai) return false;
+                    return true;
+                }).sort(function (a, b) {
+                    return b.tanggal.localeCompare(a.tanggal);
+                });
+            }
+
+            function renderLaporanPreview() {
+                var list = getFilteredLaporanData();
+                var total = 0, html = '';
+                list.forEach(function (row, idx) {
+                    total += row.nominal;
+                    var badge = '';
+                    if (row.kategori === 'Pokok') badge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-indigo-50 dark:bg-indigo-950/60 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800">Simpanan Pokok</span>';
+                    else if (row.kategori === 'Wajib') badge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800">Simpanan Wajib</span>';
+                    else badge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-50 dark:bg-amber-950/60 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-800">Cicilan Kasbon</span>';
+
+                    html += '<tr class="hover:bg-slate-50 dark:hover:bg-slate-800/50 transition-colors">' +
+                        '<td class="px-4 py-3 text-center text-xs text-slate-400 dark:text-slate-500">' + (idx + 1) + '</td>' +
+                        '<td class="px-4 py-3 text-xs text-slate-500 dark:text-slate-400 whitespace-nowrap">' + formatDate(row.tanggal) + '</td>' +
+                        '<td class="px-4 py-3 font-medium text-slate-800 dark:text-slate-100 whitespace-nowrap">' + esc(getEmpName(row.empId)) + '</td>' +
+                        '<td class="px-4 py-3 whitespace-nowrap">' + badge + '</td>' +
+                        '<td class="px-4 py-3 text-slate-600 dark:text-slate-300">' + esc(row.keterangan) + '</td>' +
+                        '<td class="px-4 py-3 text-right font-bold whitespace-nowrap text-slate-800 dark:text-white">' + formatRp(row.nominal) + '</td>' +
+                    '</tr>';
+                });
+                document.getElementById('lapPreviewBody').innerHTML = html || '<tr><td colspan="6" class="text-center py-6 text-slate-400 dark:text-slate-500">Tidak ada data transaksi sesuai filter.</td></tr>';
+                document.getElementById('lapPreviewFoot').innerHTML = '<tr><td colspan="5" class="px-4 py-3 text-right uppercase text-xs tracking-wide">Total Keseluruhan</td><td class="px-4 py-3 text-right text-emerald-700 dark:text-emerald-400">' + formatRp(total) + '</td></tr>';
+                document.getElementById('lapFilterInfo').textContent = 'Menampilkan ' + list.length + ' transaksi • Total: ' + formatRp(total);
+            }
+
+            function renderLaporan() {
+                var st = getGlobalStats();
+                document.getElementById('lapSaldoTerkumpul').textContent = formatRp(st.totalSaldoTerkumpul);
+                document.getElementById('lapPokok').textContent = formatRp(st.totalPokok);
+                document.getElementById('lapWajib').textContent = formatRp(st.totalWajib);
+                document.getElementById('lapBungaDiterima').textContent = formatRp(st.totalBungaDiterima);
+                document.getElementById('lapBungaPending').textContent = formatRp(st.totalBungaPending);
+                document.getElementById('lapKasbonAktif').textContent = formatRp(st.totalKasbonAktifSisa);
+                renderLaporanPreview();
+            }
+
+            function updateKasbonPreview() {
+                var pokok = Math.max(0, Number(document.getElementById('ksbPokok').value) || 0);
+                var tenor = Math.max(1, Number(document.getElementById('ksbTenor').value) || 1);
+                var rate = Number(db.settings.bungaPersen) || 0;
+                var totalBunga = pokok * (rate / 100) * tenor;
+                var totalTagihan = pokok + totalBunga;
+                document.getElementById('ksbPrevRate').textContent = rate + '%';
+                document.getElementById('ksbPrevTotalBunga').textContent = formatRp(totalBunga);
+                document.getElementById('ksbPrevTotalTagihan').textContent = formatRp(totalTagihan);
+                document.getElementById('ksbPrevCicilan').textContent = formatRp(totalTagihan / tenor);
+            }
+
+            function updateSimulation() {
+                var rate = Math.max(0, Number(document.getElementById('inputBungaPersen').value) || 0);
+                var pokok = Math.max(0, Number(document.getElementById('simPokok').value) || 0);
+                var tenor = Math.max(1, Number(document.getElementById('simTenor').value) || 1);
+                var totalBunga = pokok * (rate / 100) * tenor;
+                var totalTagihan = pokok + totalBunga;
+                document.getElementById('simOutRate').textContent = rate + '%';
+                document.getElementById('simOutBunga').textContent = formatRp(totalBunga);
+                document.getElementById('simOutTotal').textContent = formatRp(totalTagihan);
+                document.getElementById('simOutCicilan').textContent = formatRp(totalTagihan / tenor);
+            }
+
+            function renderAll() {
+                updateBungaLabels();
+                updateSelects();
+                renderDashboard();
+                renderPembayaran();
+                renderKaryawan();
+                renderRekapSimpanan();
+                renderRiwayatSimpanan();
+                renderKasbon();
+                renderLaporan();
+                updateKasbonPreview();
+                document.getElementById('inputBungaPersen').value = db.settings.bungaPersen;
+                updateSimulation();
+            }
+
+            // ==================== EXPORT EXCEL & PDF ====================
+            function getPeriodeLabel(dari, sampai) {
+                if (dari && sampai) return formatDate(dari) + ' s/d ' + formatDate(sampai);
+                if (dari) return 'Mulai ' + formatDate(dari);
+                if (sampai) return 'Sampai ' + formatDate(sampai);
+                return 'Semua Tanggal';
+            }
+
+            function exportExcelLaporan() {
+                try {
+                    if (typeof window.XLSX === 'undefined') {
+                        toast('Library Excel (SheetJS) gagal dimuat. Periksa koneksi internet.', 'error');
+                        return;
+                    }
+                    var list = getFilteredLaporanData();
+                    if (!list.length) { toast('Tidak ada data laporan untuk diexport.', 'warning'); return; }
+                    var total = 0;
+                    var rows = list.map(function (row, idx) {
+                        total += row.nominal;
+                        return {
+                            No: idx + 1,
+                            Tanggal: row.tanggal,
+                            Karyawan: getEmpName(row.empId),
+                            Kategori: row.labelKategori,
+                            Keterangan: row.keterangan,
+                            'Nominal (Rp)': row.nominal
+                        };
+                    });
+                    rows.push({ No: '', Tanggal: '', Karyawan: '', Kategori: '', Keterangan: 'TOTAL', 'Nominal (Rp)': total });
+                    var ws = window.XLSX.utils.json_to_sheet(rows);
+                    ws['!cols'] = [{ wch: 5 }, { wch: 13 }, { wch: 22 }, { wch: 18 }, { wch: 28 }, { wch: 16 }];
+                    var wb = window.XLSX.utils.book_new();
+                    window.XLSX.utils.book_append_sheet(wb, ws, 'Laporan');
+                    window.XLSX.writeFile(wb, 'Laporan_Koperasi_PurnamaNet_' + todayISO() + '.xlsx');
+                    toast('Export Excel Laporan berhasil!', 'success');
+                } catch (err) {
+                    toast('Gagal export Excel Laporan.', 'error');
+                }
+            }
+
+            function exportPdfLaporan() {
+                try {
+                    if (!window.jspdf || !window.jspdf.jsPDF) {
+                        toast('Library PDF (jsPDF) gagal dimuat. Periksa koneksi internet.', 'error');
+                        return;
+                    }
+                    var list = getFilteredLaporanData();
+                    if (!list.length) { toast('Tidak ada data laporan untuk diexport.', 'warning'); return; }
+                    var fEmp = document.getElementById('filterLapEmp').value;
+                    var fKatSel = document.getElementById('filterLapKategori');
+                    var fKatText = fKatSel.options[fKatSel.selectedIndex].text;
+                    var fDari = document.getElementById('filterLapDari').value;
+                    var fSampai = document.getElementById('filterLapSampai').value;
+
+                    var doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                    doc.setFontSize(14);
+                    doc.setFont('helvetica', 'bold');
+                    doc.text('Laporan Koperasi Karyawan - Purnama Net', 14, 16);
+                    doc.setFontSize(9);
+                    doc.setFont('helvetica', 'normal');
+                    doc.text('Karyawan: ' + (fEmp ? getEmpName(fEmp) : 'Semua Karyawan') + '  |  Kategori: ' + fKatText, 14, 22);
+                    doc.text('Periode: ' + getPeriodeLabel(fDari, fSampai) + '  |  Dicetak: ' + formatDate(todayISO()), 14, 27);
+
+                    var total = 0;
+                    var body = list.map(function (row, idx) {
+                        total += row.nominal;
+                        return [idx + 1, formatDate(row.tanggal), getEmpName(row.empId), row.labelKategori, row.keterangan, formatRp(row.nominal)];
+                    });
+                    doc.autoTable({
+                        startY: 32,
+                        head: [['No', 'Tanggal', 'Karyawan', 'Kategori', 'Keterangan', 'Nominal']],
+                        body: body,
+                        foot: [['', '', '', '', 'TOTAL', formatRp(total)]],
+                        theme: 'grid',
+                        headStyles: { fillColor: [5, 150, 105], textColor: 255, fontSize: 9 },
+                        footStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold', fontSize: 9 },
+                        styles: { fontSize: 8.5, cellPadding: 2.5 },
+                        columnStyles: { 0: { halign: 'center', cellWidth: 10 }, 5: { halign: 'right' } }
+                    });
+                    doc.save('Laporan_Koperasi_PurnamaNet_' + todayISO() + '.pdf');
+                    toast('Export PDF Laporan berhasil!', 'success');
+                } catch (err) {
+                    toast('Gagal export PDF Laporan.', 'error');
+                }
+            }
+
+            function exportExcelSimpanan() {
+                try {
+                    if (typeof window.XLSX === 'undefined') { toast('Library Excel (SheetJS) gagal dimuat.', 'error'); return; }
+                    var list = getFilteredSimpanan();
+                    if (!list.length) { toast('Tidak ada data simpanan untuk diexport.', 'warning'); return; }
+                    var total = 0;
+                    var rows = list.map(function (s, idx) {
+                        var nom = Number(s.nominal) || 0; total += nom;
+                        return { No: idx + 1, Tanggal: s.tanggal, Karyawan: getEmpName(s.empId), Jenis: s.jenis, Keterangan: s.keterangan || '-', 'Nominal (Rp)': nom };
+                    });
+                    rows.push({ No: '', Tanggal: '', Karyawan: '', Jenis: '', Keterangan: 'TOTAL', 'Nominal (Rp)': total });
+                    var ws = window.XLSX.utils.json_to_sheet(rows);
+                    ws['!cols'] = [{ wch: 5 }, { wch: 13 }, { wch: 22 }, { wch: 10 }, { wch: 26 }, { wch: 16 }];
+                    var wb = window.XLSX.utils.book_new();
+                    window.XLSX.utils.book_append_sheet(wb, ws, 'Simpanan');
+                    window.XLSX.writeFile(wb, 'Laporan_Simpanan_PurnamaNet_' + todayISO() + '.xlsx');
+                    toast('Export Excel Simpanan berhasil!', 'success');
+                } catch (err) { toast('Gagal export Excel Simpanan.', 'error'); }
+            }
+
+            function exportPdfSimpanan() {
+                try {
+                    if (!window.jspdf || !window.jspdf.jsPDF) { toast('Library PDF (jsPDF) gagal dimuat.', 'error'); return; }
+                    var list = getFilteredSimpanan();
+                    if (!list.length) { toast('Tidak ada data simpanan untuk diexport.', 'warning'); return; }
+                    var fEmp = document.getElementById('filterSimpEmp').value;
+                    var fJenis = document.getElementById('filterSimpJenis').value;
+                    var fDari = document.getElementById('filterSimpDari').value;
+                    var fSampai = document.getElementById('filterSimpSampai').value;
+                    var doc = new window.jspdf.jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+                    doc.setFontSize(14); doc.setFont('helvetica', 'bold');
+                    doc.text('Laporan Simpanan - Koperasi Purnama Net', 14, 16);
+                    doc.setFontSize(9); doc.setFont('helvetica', 'normal');
+                    doc.text('Karyawan: ' + (fEmp ? getEmpName(fEmp) : 'Semua Karyawan') + '  |  Jenis: ' + (fJenis || 'Semua'), 14, 22);
+                    doc.text('Periode: ' + getPeriodeLabel(fDari, fSampai) + '  |  Dicetak: ' + formatDate(todayISO()), 14, 27);
+                    var total = 0;
+                    var body = list.map(function (s, idx) {
+                        var nom = Number(s.nominal) || 0; total += nom;
+                        return [idx + 1, formatDate(s.tanggal), getEmpName(s.empId), s.jenis, s.keterangan || '-', formatRp(nom)];
+                    });
+                    doc.autoTable({ startY: 32, head: [['No', 'Tanggal', 'Karyawan', 'Jenis', 'Keterangan', 'Nominal']], body: body, foot: [['', '', '', '', 'TOTAL', formatRp(total)]], theme: 'grid', headStyles: { fillColor: [5, 150, 105], textColor: 255, fontSize: 9 }, footStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold', fontSize: 9 }, styles: { fontSize: 8.5, cellPadding: 2.5 }, columnStyles: { 0: { halign: 'center', cellWidth: 10 }, 5: { halign: 'right' } } });
+                    doc.save('Laporan_Simpanan_PurnamaNet_' + todayISO() + '.pdf');
+                    toast('Export PDF Simpanan berhasil!', 'success');
+                } catch (err) { toast('Gagal export PDF Simpanan.', 'error'); }
+            }
+
+            function exportExcelKasbon() {
+                try {
+                    if (typeof window.XLSX === 'undefined') { toast('Library Excel (SheetJS) gagal dimuat.', 'error'); return; }
+                    var list = getFilteredKasbon();
+                    if (!list.length) { toast('Tidak ada data kasbon untuk diexport.', 'warning'); return; }
+                    var sumP = 0, sumB = 0, sumT = 0, sumD = 0, sumS = 0;
+                    var rows = list.map(function (k, idx) {
+                        var c = calcKasbon(k);
+                        sumP += c.pokok; sumB += c.totalBunga; sumT += c.totalTagihan; sumD += c.sudahDibayar; sumS += c.sisaTagihan;
+                        return { No: idx + 1, Tanggal: k.tanggal, Karyawan: getEmpName(k.empId), 'Pokok (Rp)': Math.round(c.pokok), 'Tenor (Bln)': c.tenor, 'Bunga (%)': c.bungaPersen, 'Total Bunga (Rp)': Math.round(c.totalBunga), 'Total Tagihan (Rp)': Math.round(c.totalTagihan), 'Sudah Dibayar (Rp)': Math.round(c.sudahDibayar), 'Sisa (Rp)': Math.round(c.sisaTagihan), Status: c.status, Keterangan: k.keterangan || '-' };
+                    });
+                    rows.push({ No: '', Tanggal: '', Karyawan: 'TOTAL', 'Pokok (Rp)': Math.round(sumP), 'Tenor (Bln)': '', 'Bunga (%)': '', 'Total Bunga (Rp)': Math.round(sumB), 'Total Tagihan (Rp)': Math.round(sumT), 'Sudah Dibayar (Rp)': Math.round(sumD), 'Sisa (Rp)': Math.round(sumS), Status: '', Keterangan: '' });
+                    var ws = window.XLSX.utils.json_to_sheet(rows);
+                    ws['!cols'] = [{ wch: 5 }, { wch: 12 }, { wch: 20 }, { wch: 14 }, { wch: 10 }, { wch: 10 }, { wch: 15 }, { wch: 16 }, { wch: 16 }, { wch: 14 }, { wch: 9 }, { wch: 22 }];
+                    var wb = window.XLSX.utils.book_new();
+                    window.XLSX.utils.book_append_sheet(wb, ws, 'Kasbon');
+                    window.XLSX.writeFile(wb, 'Laporan_Kasbon_PurnamaNet_' + todayISO() + '.xlsx');
+                    toast('Export Excel Kasbon berhasil!', 'success');
+                } catch (err) { toast('Gagal export Excel Kasbon.', 'error'); }
+            }
+
+            function exportPdfKasbon() {
+                try {
+                    if (!window.jspdf || !window.jspdf.jsPDF) { toast('Library PDF (jsPDF) gagal dimuat.', 'error'); return; }
+                    var list = getFilteredKasbon();
+                    if (!list.length) { toast('Tidak ada data kasbon untuk diexport.', 'warning'); return; }
+                    var fEmp = document.getElementById('filterKsbEmp').value;
+                    var fStatus = document.getElementById('filterKsbStatus').value;
+                    var fDari = document.getElementById('filterKsbDari').value;
+                    var fSampai = document.getElementById('filterKsbSampai').value;
+                    var doc = new window.jspdf.jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
+                    doc.setFontSize(14); doc.setFont('helvetica', 'bold');
+                    doc.text('Laporan Kasbon & Bunga - Koperasi Purnama Net', 14, 15);
+                    doc.setFontSize(9); doc.setFont('helvetica', 'normal');
+                    doc.text('Karyawan: ' + (fEmp ? getEmpName(fEmp) : 'Semua Karyawan') + '  |  Status: ' + (fStatus || 'Semua'), 14, 21);
+                    doc.text('Periode: ' + getPeriodeLabel(fDari, fSampai) + '  |  Dicetak: ' + formatDate(todayISO()), 14, 26);
+                    var sumP = 0, sumB = 0, sumT = 0, sumD = 0, sumS = 0;
+                    var body = list.map(function (k, idx) {
+                        var c = calcKasbon(k);
+                        sumP += c.pokok; sumB += c.totalBunga; sumT += c.totalTagihan; sumD += c.sudahDibayar; sumS += c.sisaTagihan;
+                        return [idx + 1, formatDate(k.tanggal), getEmpName(k.empId), formatRp(c.pokok), c.tenor + ' bln', c.bungaPersen + '%', formatRp(c.totalBunga), formatRp(c.totalTagihan), formatRp(c.sudahDibayar), formatRp(c.sisaTagihan), c.status];
+                    });
+                    doc.autoTable({ startY: 31, head: [['No', 'Tanggal', 'Karyawan', 'Pokok', 'Tenor', 'Bunga', 'Tot. Bunga', 'Tot. Tagihan', 'Dibayar', 'Sisa', 'Status']], body: body, foot: [['', '', 'TOTAL', formatRp(sumP), '', '', formatRp(sumB), formatRp(sumT), formatRp(sumD), formatRp(sumS), '']], theme: 'grid', headStyles: { fillColor: [245, 158, 11], textColor: 255, fontSize: 8.5 }, footStyles: { fillColor: [241, 245, 249], textColor: [15, 23, 42], fontStyle: 'bold', fontSize: 8.5 }, styles: { fontSize: 8, cellPadding: 2.2 }, columnStyles: { 0: { halign: 'center', cellWidth: 9 }, 3: { halign: 'right' }, 4: { halign: 'center' }, 5: { halign: 'center' }, 6: { halign: 'right' }, 7: { halign: 'right' }, 8: { halign: 'right' }, 9: { halign: 'right' }, 10: { halign: 'center' } } });
+                    doc.save('Laporan_Kasbon_PurnamaNet_' + todayISO() + '.pdf');
+                    toast('Export PDF Kasbon berhasil!', 'success');
+                } catch (err) { toast('Gagal export PDF Kasbon.', 'error'); }
+            }
+
+            // ==================== INIT & EVENT LISTENERS ====================
+            document.addEventListener('DOMContentLoaded', function () {
+                // Terapkan tema tersimpan saat DOM siap
+                applyTheme(getSavedTheme());
+                document.getElementById('btnThemeHeader').addEventListener('click', toggleTheme);
+                document.getElementById('btnThemeSidebar').addEventListener('click', toggleTheme);
+
+                document.getElementById('simpTanggal').value = todayISO();
+                document.getElementById('ksbTanggal').value = todayISO();
+                document.getElementById('paySimpTanggal').value = todayISO();
+                document.getElementById('payKsbTanggal').value = todayISO();
+
+                document.querySelectorAll('[data-nav]').forEach(function (btn) {
+                    btn.addEventListener('click', function () { navigateTo(btn.getAttribute('data-nav')); });
+                });
+                document.getElementById('btnOpenSidebar').addEventListener('click', openMobileSidebar);
+                document.getElementById('btnCloseSidebar').addEventListener('click', closeMobileSidebar);
+                document.getElementById('mobileBackdrop').addEventListener('click', closeMobileSidebar);
+
+                // ---- Pembayaran ----
+                document.getElementById('paySimpEmp').addEventListener('change', fillDefaultPaySimpananNominal);
+                document.getElementById('paySimpJenis').addEventListener('change', fillDefaultPaySimpananNominal);
+                document.getElementById('formPaySimpanan').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var empId = document.getElementById('paySimpEmp').value;
+                    var jenis = document.getElementById('paySimpJenis').value;
+                    var tanggal = document.getElementById('paySimpTanggal').value || todayISO();
+                    var nominal = Math.max(1, Number(document.getElementById('paySimpNominal').value) || 0);
+                    var catatan = document.getElementById('paySimpKet').value.trim();
+                    db.simpanan.push({ id: uid('smp'), empId: empId, jenis: jenis, tanggal: tanggal, nominal: nominal, keterangan: catatan || ('Setor ' + jenis) });
+                    db.riwayatPembayaran.push({ id: uid('pay'), empId: empId, jenis: jenis, tanggal: tanggal, nominal: nominal, catatan: catatan || ('Setor Simpanan ' + jenis) });
+                    saveDB();
+                    document.getElementById('paySimpKet').value = '';
+                    renderAll();
+                    toast('Pembayaran Simpanan ' + jenis + ' berhasil dicatat!', 'success');
+                });
+
+                document.getElementById('payKsbSelect').addEventListener('change', updatePayKasbonSummary);
+                document.getElementById('btnPayFillCicilan').addEventListener('click', function () {
+                    var k = db.kasbon.find(function (x) { return x.id === document.getElementById('payKsbSelect').value; });
+                    if (!k) return;
+                    var c = calcKasbon(k);
+                    document.getElementById('payKsbNominal').value = Math.round(Math.min(c.cicilanPerBulan, c.sisaTagihan));
+                });
+                document.getElementById('btnPayFillLunas').addEventListener('click', function () {
+                    var k = db.kasbon.find(function (x) { return x.id === document.getElementById('payKsbSelect').value; });
+                    if (!k) return;
+                    document.getElementById('payKsbNominal').value = Math.round(calcKasbon(k).sisaTagihan);
+                });
+                document.getElementById('formPayKasbon').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var k = db.kasbon.find(function (x) { return x.id === document.getElementById('payKsbSelect').value; });
+                    if (!k) return;
+                    var c = calcKasbon(k);
+                    var bayar = Math.min(c.sisaTagihan, Math.max(1, Number(document.getElementById('payKsbNominal').value) || 0));
+                    var tanggal = document.getElementById('payKsbTanggal').value || todayISO();
+                    var catatan = document.getElementById('payKsbKet').value.trim();
+                    k.sudahDibayar = Math.min(c.totalTagihan, c.sudahDibayar + bayar);
+                    if (c.totalTagihan - k.sudahDibayar <= 1) { k.sudahDibayar = c.totalTagihan; k.status = 'Lunas'; }
+                    db.riwayatPembayaran.push({ id: uid('pay'), empId: k.empId, jenis: 'Cicilan Kasbon', tanggal: tanggal, nominal: bayar, catatan: catatan || (k.status === 'Lunas' ? 'Pelunasan Kasbon' : 'Pembayaran Cicilan Kasbon') });
+                    saveDB();
+                    document.getElementById('payKsbNominal').value = '';
+                    document.getElementById('payKsbKet').value = '';
+                    renderAll();
+                    toast(k.status === 'Lunas' ? 'Pembayaran dicatat & kasbon LUNAS!' : 'Pembayaran cicilan berhasil dicatat!', 'success');
+                });
+
+                ['filterPayEmp', 'filterPayJenis'].forEach(function (fid) { document.getElementById(fid).addEventListener('change', renderPembayaran); });
+                document.getElementById('btnResetFilterPay').addEventListener('click', function () {
+                    document.getElementById('filterPayEmp').value = '';
+                    document.getElementById('filterPayJenis').value = '';
+                    renderPembayaran();
+                });
+
+                // ---- Karyawan ----
+                function resetEmpForm() {
+                    document.getElementById('empEditId').value = '';
+                    document.getElementById('formKaryawan').reset();
+                    document.getElementById('empDefPokok').value = 100000;
+                    document.getElementById('empDefWajib').value = 50000;
+                    document.getElementById('empFormTitle').textContent = 'Tambah Karyawan Baru';
+                    document.getElementById('btnSubmitEmp').querySelector('span').textContent = 'Simpan Karyawan';
+                    document.getElementById('btnCancelEmpEdit').classList.add('hidden');
+                }
+                document.getElementById('btnCancelEmpEdit').addEventListener('click', resetEmpForm);
+                document.getElementById('formKaryawan').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var id = document.getElementById('empEditId').value;
+                    var data = {
+                        nama: document.getElementById('empNama').value.trim(),
+                        jabatan: document.getElementById('empJabatan').value.trim(),
+                        wa: document.getElementById('empWa').value.trim(),
+                        defPokok: Math.max(0, Number(document.getElementById('empDefPokok').value) || 0),
+                        defWajib: Math.max(0, Number(document.getElementById('empDefWajib').value) || 0)
+                    };
+                    if (!data.nama) return;
+                    if (id) { var emp = getEmp(id); if (emp) Object.assign(emp, data); toast('Data karyawan diperbarui.', 'success'); }
+                    else { db.karyawan.push(Object.assign({ id: uid('emp') }, data)); toast('Karyawan baru ditambahkan.', 'success'); }
+                    saveDB(); resetEmpForm(); renderAll();
+                });
+                document.getElementById('karyawanGrid').addEventListener('click', function (e) {
+                    var editBtn = e.target.closest('[data-edit-emp]');
+                    if (editBtn) {
+                        var emp = getEmp(editBtn.getAttribute('data-edit-emp')); if (!emp) return;
+                        document.getElementById('empEditId').value = emp.id;
+                        document.getElementById('empNama').value = emp.nama;
+                        document.getElementById('empJabatan').value = emp.jabatan || '';
+                        document.getElementById('empWa').value = emp.wa || '';
+                        document.getElementById('empDefPokok').value = emp.defPokok;
+                        document.getElementById('empDefWajib').value = emp.defWajib;
+                        document.getElementById('empFormTitle').textContent = 'Edit Karyawan: ' + emp.nama;
+                        document.getElementById('btnSubmitEmp').querySelector('span').textContent = 'Update Karyawan';
+                        document.getElementById('btnCancelEmpEdit').classList.remove('hidden');
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                        return;
+                    }
+                    var delBtn = e.target.closest('[data-del-emp]');
+                    if (delBtn) {
+                        var did = delBtn.getAttribute('data-del-emp');
+                        db.karyawan = db.karyawan.filter(function (x) { return x.id !== did; });
+                        saveDB(); renderAll(); toast('Karyawan dihapus.', 'info');
+                    }
+                });
+
+                // ---- Simpanan ----
+                function resetSimpForm() {
+                    document.getElementById('simpEditId').value = '';
+                    document.getElementById('simpKet').value = '';
+                    document.getElementById('simpTanggal').value = todayISO();
+                    document.getElementById('simpFormTitle').textContent = 'Tambah Transaksi Simpanan';
+                    document.getElementById('btnSubmitSimp').querySelector('span').textContent = 'Simpan';
+                    document.getElementById('btnCancelSimpEdit').classList.add('hidden');
+                    fillDefaultSimpananNominal();
+                }
+                document.getElementById('simpEmp').addEventListener('change', fillDefaultSimpananNominal);
+                document.getElementById('simpJenis').addEventListener('change', fillDefaultSimpananNominal);
+                document.getElementById('btnCancelSimpEdit').addEventListener('click', resetSimpForm);
+                document.getElementById('formSimpanan').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var id = document.getElementById('simpEditId').value;
+                    var item = {
+                        empId: document.getElementById('simpEmp').value,
+                        jenis: document.getElementById('simpJenis').value,
+                        tanggal: document.getElementById('simpTanggal').value || todayISO(),
+                        nominal: Math.max(1, Number(document.getElementById('simpNominal').value) || 0),
+                        keterangan: document.getElementById('simpKet').value.trim()
+                    };
+                    if (id) {
+                        var idx = db.simpanan.findIndex(function (x) { return x.id === id; });
+                        if (idx !== -1) db.simpanan[idx] = Object.assign({ id: id }, item);
+                        toast('Transaksi simpanan diperbarui.', 'success');
+                    } else {
+                        db.simpanan.push(Object.assign({ id: uid('smp') }, item));
+                        toast('Simpanan berhasil ditambahkan.', 'success');
+                    }
+                    saveDB(); resetSimpForm(); renderAll();
+                });
+                document.getElementById('riwayatSimpananBody').addEventListener('click', function (e) {
+                    var editBtn = e.target.closest('[data-edit-simp]');
+                    if (editBtn) {
+                        var s = db.simpanan.find(function (x) { return x.id === editBtn.getAttribute('data-edit-simp'); }); if (!s) return;
+                        document.getElementById('simpEditId').value = s.id;
+                        document.getElementById('simpEmp').value = s.empId;
+                        document.getElementById('simpJenis').value = s.jenis;
+                        document.getElementById('simpTanggal').value = s.tanggal;
+                        document.getElementById('simpNominal').value = s.nominal;
+                        document.getElementById('simpKet').value = s.keterangan || '';
+                        document.getElementById('simpFormTitle').textContent = 'Edit Transaksi Simpanan';
+                        document.getElementById('btnSubmitSimp').querySelector('span').textContent = 'Update';
+                        document.getElementById('btnCancelSimpEdit').classList.remove('hidden');
+                        return;
+                    }
+                    var delBtn = e.target.closest('[data-del-simp]');
+                    if (delBtn) {
+                        var sid = delBtn.getAttribute('data-del-simp');
+                        db.simpanan = db.simpanan.filter(function (x) { return x.id !== sid; });
+                        saveDB(); renderAll(); toast('Transaksi simpanan dihapus.', 'info');
+                    }
+                });
+                ['filterSimpEmp', 'filterSimpJenis', 'filterSimpDari', 'filterSimpSampai'].forEach(function (fid) { document.getElementById(fid).addEventListener('change', renderRiwayatSimpanan); });
+                document.getElementById('btnResetFilterSimp').addEventListener('click', function () {
+                    document.getElementById('filterSimpEmp').value = '';
+                    document.getElementById('filterSimpJenis').value = '';
+                    document.getElementById('filterSimpDari').value = '';
+                    document.getElementById('filterSimpSampai').value = '';
+                    renderRiwayatSimpanan();
+                });
+                document.getElementById('btnExportExcelSimp').addEventListener('click', exportExcelSimpanan);
+                document.getElementById('btnExportPdfSimp').addEventListener('click', exportPdfSimpanan);
+
+                // ---- Kasbon ----
+                function resetKsbForm() {
+                    document.getElementById('ksbEditId').value = '';
+                    document.getElementById('ksbPokok').value = '';
+                    document.getElementById('ksbTenor').value = 3;
+                    document.getElementById('ksbKet').value = '';
+                    document.getElementById('ksbTanggal').value = todayISO();
+                    document.getElementById('ksbFormTitle').textContent = 'Tambah Kasbon Baru';
+                    document.getElementById('btnSubmitKsb').querySelector('span').textContent = 'Simpan Kasbon';
+                    document.getElementById('btnCancelKsbEdit').classList.add('hidden');
+                    updateKasbonPreview();
+                }
+                document.getElementById('ksbPokok').addEventListener('input', updateKasbonPreview);
+                document.getElementById('ksbTenor').addEventListener('input', updateKasbonPreview);
+                document.getElementById('btnCancelKsbEdit').addEventListener('click', resetKsbForm);
+                document.getElementById('formKasbon').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var id = document.getElementById('ksbEditId').value;
+                    var pokok = Math.max(1, Number(document.getElementById('ksbPokok').value) || 0);
+                    var tenor = Math.max(1, Number(document.getElementById('ksbTenor').value) || 1);
+                    if (id) {
+                        var k = db.kasbon.find(function (x) { return x.id === id; });
+                        if (k) { k.empId = document.getElementById('ksbEmp').value; k.tanggal = document.getElementById('ksbTanggal').value || todayISO(); k.pokok = pokok; k.tenor = tenor; k.keterangan = document.getElementById('ksbKet').value.trim(); }
+                        toast('Kasbon berhasil diperbarui.', 'success');
+                    } else {
+                        db.kasbon.push({ id: uid('ksb'), empId: document.getElementById('ksbEmp').value, tanggal: document.getElementById('ksbTanggal').value || todayISO(), pokok: pokok, tenor: tenor, bungaPersen: Number(db.settings.bungaPersen) || 0, sudahDibayar: 0, status: 'Aktif', keterangan: document.getElementById('ksbKet').value.trim() });
+                        toast('Kasbon baru berhasil ditambahkan.', 'success');
+                    }
+                    saveDB(); resetKsbForm(); renderAll();
+                });
+                document.getElementById('kasbonTableBody').addEventListener('click', function (e) {
+                    var cicilBtn = e.target.closest('[data-cicil-ksb]');
+                    if (cicilBtn) {
+                        var kc = db.kasbon.find(function (x) { return x.id === cicilBtn.getAttribute('data-cicil-ksb'); }); if (!kc) return;
+                        var c = calcKasbon(kc);
+                        var bayar = Math.min(c.cicilanPerBulan, c.sisaTagihan);
+                        kc.sudahDibayar = Math.min(c.totalTagihan, c.sudahDibayar + bayar);
+                        if (c.totalTagihan - kc.sudahDibayar <= 1) { kc.sudahDibayar = c.totalTagihan; kc.status = 'Lunas'; }
+                        db.riwayatPembayaran.push({ id: uid('pay'), empId: kc.empId, jenis: 'Cicilan Kasbon', tanggal: todayISO(), nominal: bayar, catatan: kc.status === 'Lunas' ? 'Pelunasan Kasbon' : 'Cicilan Kasbon' });
+                        saveDB(); renderAll(); toast('Cicilan kasbon berhasil dicatat.', 'success'); return;
+                    }
+                    var lunasBtn = e.target.closest('[data-lunas-ksb]');
+                    if (lunasBtn) {
+                        var kl = db.kasbon.find(function (x) { return x.id === lunasBtn.getAttribute('data-lunas-ksb'); }); if (!kl) return;
+                        var cl = calcKasbon(kl);
+                        var sisa = cl.sisaTagihan;
+                        kl.sudahDibayar = cl.totalTagihan; kl.status = 'Lunas';
+                        if (sisa > 0) db.riwayatPembayaran.push({ id: uid('pay'), empId: kl.empId, jenis: 'Cicilan Kasbon', tanggal: todayISO(), nominal: sisa, catatan: 'Pelunasan Kasbon' });
+                        saveDB(); renderAll(); toast('Kasbon ditandai Lunas!', 'success'); return;
+                    }
+                    var editBtn = e.target.closest('[data-edit-ksb]');
+                    if (editBtn) {
+                        var ke = db.kasbon.find(function (x) { return x.id === editBtn.getAttribute('data-edit-ksb'); }); if (!ke) return;
+                        document.getElementById('ksbEditId').value = ke.id;
+                        document.getElementById('ksbEmp').value = ke.empId;
+                        document.getElementById('ksbTanggal').value = ke.tanggal;
+                        document.getElementById('ksbPokok').value = ke.pokok;
+                        document.getElementById('ksbTenor').value = ke.tenor;
+                        document.getElementById('ksbKet').value = ke.keterangan || '';
+                        document.getElementById('ksbFormTitle').textContent = 'Edit Kasbon';
+                        document.getElementById('btnSubmitKsb').querySelector('span').textContent = 'Update Kasbon';
+                        document.getElementById('btnCancelKsbEdit').classList.remove('hidden');
+                        updateKasbonPreview(); return;
+                    }
+                    var delBtn = e.target.closest('[data-del-ksb]');
+                    if (delBtn) {
+                        var kid = delBtn.getAttribute('data-del-ksb');
+                        db.kasbon = db.kasbon.filter(function (x) { return x.id !== kid; });
+                        saveDB(); renderAll(); toast('Data kasbon dihapus.', 'info');
+                    }
+                });
+                ['filterKsbEmp', 'filterKsbStatus', 'filterKsbDari', 'filterKsbSampai'].forEach(function (fid) { document.getElementById(fid).addEventListener('change', renderKasbon); });
+                document.getElementById('btnResetFilterKsb').addEventListener('click', function () {
+                    document.getElementById('filterKsbEmp').value = '';
+                    document.getElementById('filterKsbStatus').value = '';
+                    document.getElementById('filterKsbDari').value = '';
+                    document.getElementById('filterKsbSampai').value = '';
+                    renderKasbon();
+                });
+                document.getElementById('btnExportExcelKsb').addEventListener('click', exportExcelKasbon);
+                document.getElementById('btnExportPdfKsb').addEventListener('click', exportPdfKasbon);
+
+                // ---- Pengaturan Bunga ----
+                document.querySelectorAll('[data-preset-bunga]').forEach(function (btn) {
+                    btn.addEventListener('click', function () { document.getElementById('inputBungaPersen').value = btn.getAttribute('data-preset-bunga'); updateSimulation(); });
+                });
+                ['inputBungaPersen', 'simPokok', 'simTenor'].forEach(function (id) { document.getElementById(id).addEventListener('input', updateSimulation); });
+                document.getElementById('formBunga').addEventListener('submit', function (e) {
+                    e.preventDefault();
+                    var newRate = Math.max(0, Number(document.getElementById('inputBungaPersen').value) || 0);
+                    db.settings.bungaPersen = newRate;
+                    if (document.getElementById('chkRecalcKasbon').checked) {
+                        var count = 0;
+                        db.kasbon.forEach(function (k) { if (calcKasbon(k).status === 'Aktif') { k.bungaPersen = newRate; count += 1; } });
+                        toast('Bunga diubah ke ' + newRate + '% & ' + count + ' kasbon aktif dihitung ulang.', 'success');
+                    } else { toast('Bunga default diubah ke ' + newRate + '% / bulan.', 'success'); }
+                    document.getElementById('chkRecalcKasbon').checked = false;
+                    saveDB(); renderAll();
+                });
+
+                // ---- Laporan & Backup (Filter + Export PDF/Excel) ----
+                ['filterLapEmp', 'filterLapKategori', 'filterLapDari', 'filterLapSampai'].forEach(function (fid) {
+                    document.getElementById(fid).addEventListener('change', renderLaporanPreview);
+                });
+                document.getElementById('btnResetFilterLap').addEventListener('click', function () {
+                    document.getElementById('filterLapEmp').value = '';
+                    document.getElementById('filterLapKategori').value = '';
+                    document.getElementById('filterLapDari').value = '';
+                    document.getElementById('filterLapSampai').value = '';
+                    renderLaporanPreview();
+                });
+                document.getElementById('btnExportExcelLap').addEventListener('click', exportExcelLaporan);
+                document.getElementById('btnExportPdfLap').addEventListener('click', exportPdfLaporan);
+
+                document.getElementById('btnSendWa').addEventListener('click', function () {
+                    var st = getGlobalStats(), map = getEmpSimpananMap();
+                    var lines = [
+                        '*REKAP KOPERASI PURNAMA NET*',
+                        'Tanggal: ' + formatDate(todayISO()),
+                        '----------------------------',
+                        'Total Saldo Terkumpul (Masuk): ' + formatRp(st.totalSaldoTerkumpul),
+                        '- Simpanan Pokok: ' + formatRp(st.totalPokok),
+                        '- Simpanan Wajib: ' + formatRp(st.totalWajib),
+                        '- Bunga Diterima (Masuk): ' + formatRp(st.totalBungaDiterima),
+                        '',
+                        'Bunga Pending (Belum Dibayar): ' + formatRp(st.totalBungaPending),
+                        'Total Kasbon Aktif (Sisa): ' + formatRp(st.totalKasbonAktifSisa),
+                        '----------------------------',
+                        '*Simpanan per Karyawan:*'
+                    ];
+                    db.karyawan.forEach(function (e) {
+                        var m = map[e.id] || { pokok: 0, wajib: 0, total: 0 };
+                        lines.push('• ' + e.nama + ': Pokok ' + formatRp(m.pokok) + ' | Wajib ' + formatRp(m.wajib) + ' (Total: ' + formatRp(m.total) + ')');
+                    });
+                    window.open('https://wa.me/?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+                });
+
+                document.getElementById('btnExportAllCsv').addEventListener('click', function () {
+                    var rows = [['Tipe', 'Tanggal', 'Karyawan', 'Jenis/Status', 'Nominal/Pokok', 'Keterangan']];
+                    db.simpanan.forEach(function (s) { rows.push(['Simpanan', s.tanggal, getEmpName(s.empId), s.jenis, s.nominal, s.keterangan || '']); });
+                    db.kasbon.forEach(function (k) { var c = calcKasbon(k); rows.push(['Kasbon', k.tanggal, getEmpName(k.empId), c.status, c.pokok, k.keterangan || '']); });
+                    var csv = rows.map(function (r) { return r.map(function (cell) { return '"' + String(cell).replace(/"/g, '""') + '"'; }).join(','); }).join('\n');
+                    var a = document.createElement('a');
+                    a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8;' }));
+                    a.download = 'Rekap_Koperasi_PurnamaNet_' + todayISO() + '.csv';
+                    a.click();
+                    toast('Export CSV berhasil!', 'success');
+                });
+
+                document.getElementById('btnBackupJson').addEventListener('click', function () {
+                    var a = document.createElement('a');
+                    a.href = URL.createObjectURL(new Blob([JSON.stringify(db, null, 2)], { type: 'application/json' }));
+                    a.download = 'Backup_Koperasi_PurnamaNet_' + todayISO() + '.json';
+                    a.click();
+                    toast('Backup JSON berhasil diunduh.', 'success');
+                });
+
+                document.getElementById('inputRestoreJson').addEventListener('change', function (e) {
+                    var file = e.target.files[0]; if (!file) return;
+                    var reader = new FileReader();
+                    reader.onload = function (ev) {
+                        try {
+                            var parsed = JSON.parse(ev.target.result);
+                            if (!Array.isArray(parsed.karyawan) || !Array.isArray(parsed.simpanan) || !Array.isArray(parsed.kasbon)) throw new Error('Struktur JSON tidak valid');
+                            db = parsed;
+                            if (!db.settings) db.settings = { bungaPersen: 5 };
+                            if (!Array.isArray(db.riwayatPembayaran)) db.riwayatPembayaran = [];
+                            saveDB(); renderAll(); toast('Restore data JSON berhasil!', 'success');
+                        } catch (err) { toast('File JSON tidak valid.', 'error'); }
+                    };
+                    reader.readAsText(file);
+                    e.target.value = '';
+                });
+
+                document.getElementById('btnResetData').addEventListener('click', function () {
+                    db = getSeedData(); saveDB(); renderAll(); toast('Data dikembalikan ke data awal (6 karyawan).', 'info');
+                });
+
+                renderAll();
+            });
+        })();
+    </script>
+</body>
+</html>
