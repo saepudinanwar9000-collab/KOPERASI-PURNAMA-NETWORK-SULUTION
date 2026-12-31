@@ -1,44 +1,3 @@
-const CONFIG_SHEETS = {
-  apiUrl: "https://script.google.com/macros/s/GANTI_DENGAN_URL_EXEC_ANDA/exec",
-  cacheKey: "purnama_net_koperasi_sheets_cache_v23"
-};
-
-async function pullDataFromSheets() {
-  try {
-    const res = await fetch(CONFIG_SHEETS.apiUrl, { cache: "no-store" });
-    if (!res.ok) throw new Error("HTTP " + res.status);
-    const json = await res.json();
-    if (!json.ok) throw new Error(json.error || "Respon Sheets gagal");
-
-    localStorage.setItem(CONFIG_SHEETS.cacheKey, JSON.stringify({
-      syncedAt: new Date().toISOString(),
-      data: json.data
-    }));
-    return { ok: true, source: "sheets", data: json.data };
-  } catch (err) {
-    const raw = localStorage.getItem(CONFIG_SHEETS.cacheKey);
-    const cached = raw ? JSON.parse(raw) : null;
-    return {
-      ok: Boolean(cached),
-      source: "cache",
-      data: cached ? cached.data : null,
-      error: err.message
-    };
-  }
-}
-
-async function pushRowToSheets(sheetName, rowArray) {
-  const res = await fetch(CONFIG_SHEETS.apiUrl, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({
-      action: "append",
-      sheet: sheetName,
-      row: rowArray
-    })
-  });
-  return await res.json();
-}
 <!DOCTYPE html>
 <html lang="id" class="transition-colors duration-200">
 <head>
@@ -2229,6 +2188,118 @@ async function pushRowToSheets(sheetName, rowArray) {
                 renderAll();
             });
         })();
+      <script>
+const CONFIG_SHEETS = {
+  apiUrl: "https://script.google.com/macros/s/https://script.google.com/macros/s/AKfycbyKvqDjl4iG6aIof6D27JaT6Fyqw9ovX6FegGtAyq2vlMB1MrhlXhEVI1JElOQj7N6ftg/exec",
+  cacheKey: "purnama_net_koperasi_sheets_cache_v23",
+  queueKey: "purnama_net_koperasi_pending_queue_v23"
+};
+
+function setSyncBadge(text, mode = "info") {
+  const el = document.getElementById("syncStatus");
+  if (!el) return;
+  el.textContent = text;
+  el.dataset.mode = mode;
+}
+
+function getPendingQueue() {
+  try {
+    return JSON.parse(localStorage.getItem(CONFIG_SHEETS.queueKey) || "[]");
+  } catch {
+    return [];
+  }
+}
+
+function savePendingQueue(queue) {
+  localStorage.setItem(CONFIG_SHEETS.queueKey, JSON.stringify(queue));
+}
+
+async function pullDataFromSheets() {
+  setSyncBadge("Menyinkronkan...", "loading");
+  try {
+    const res = await fetch(CONFIG_SHEETS.apiUrl, { cache: "no-store" });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || "Respon Sheets gagal");
+
+    localStorage.setItem(CONFIG_SHEETS.cacheKey, JSON.stringify({
+      syncedAt: new Date().toISOString(),
+      data: json.data
+    }));
+
+    setSyncBadge("Terhubung ke Sheets", "ok");
+    return { ok: true, source: "sheets", data: json.data };
+  } catch (err) {
+    const raw = localStorage.getItem(CONFIG_SHEETS.cacheKey);
+    const cached = raw ? JSON.parse(raw) : null;
+    setSyncBadge("Mode Cache Lokal", "warn");
+    return {
+      ok: Boolean(cached),
+      source: "cache",
+      data: cached ? cached.data : null,
+      error: err.message
+    };
+  }
+}
+
+async function pushRowToSheets(sheetName, rowArray) {
+  const payload = { action: "append", sheet: sheetName, row: rowArray };
+  try {
+    const res = await fetch(CONFIG_SHEETS.apiUrl, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify(payload)
+    });
+    const json = await res.json();
+    if (!json.ok) throw new Error(json.error || "Gagal simpan ke Sheets");
+    setSyncBadge("Tersimpan ke Sheets", "ok");
+    return json;
+  } catch (err) {
+    const queue = getPendingQueue();
+    queue.push({ ...payload, queuedAt: new Date().toISOString() });
+    savePendingQueue(queue);
+    setSyncBadge(`Antre sync (${queue.length})`, "warn");
+    return { ok: false, queued: true, error: err.message };
+  }
+}
+
+async function flushPendingQueue() {
+  const queue = getPendingQueue();
+  if (!queue.length) return;
+
+  const remaining = [];
+  for (const item of queue) {
+    try {
+      const res = await fetch(CONFIG_SHEETS.apiUrl, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify({ action: item.action, sheet: item.sheet, row: item.row })
+      });
+      const json = await res.json();
+      if (!json.ok) remaining.push(item);
+    } catch {
+      remaining.push(item);
+    }
+  }
+  savePendingQueue(remaining);
+  setSyncBadge(remaining.length ? `Antre sync (${remaining.length})` : "Terhubung ke Sheets", remaining.length ? "warn" : "ok");
+}
+
+// Contoh pemakaian saat halaman dibuka
+async function initKoperasiWithSheets() {
+  await flushPendingQueue();
+  const result = await pullDataFromSheets();
+  if (!result.ok || !result.data) return;
+
+  // TODO: hubungkan ke variabel state & fungsi render di index.html Anda
+  // Contoh:
+  // state.karyawan = result.data.Karyawan || [];
+  // state.simpanan = result.data.Simpanan || [];
+  // state.kasbon = result.data.Kasbon || [];
+  // state.riwayatPembayaran = result.data.Riwayat_Pembayaran || [];
+  // renderAll();
+}
+</script>
     </script>
 </body>
 </html>
